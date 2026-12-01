@@ -1,0 +1,10 @@
+description: "Stdlib-parity ~Copyable ownership types — borrows, inouts, unique/copy-on-write cells, atomic slots, and cross-boundary transfer tokens — for Swift."
+topics:
+  - primitives
+  - ownership
+  - lifetime
+  - type-safety
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
