@@ -1,4 +1,4 @@
-extension Ownership.Transfer.Value.Incoming where V: ~Copyable {
+extension Ownership.Incoming where V: ~Copyable {
 
     public struct Token: Sendable {
         internal let _latch: Ownership.Latch<V>
@@ -9,7 +9,7 @@ extension Ownership.Transfer.Value.Incoming where V: ~Copyable {
     }
 }
 
-extension Ownership.Transfer.Value.Incoming.Token where V: ~Copyable {
+extension Ownership.Incoming.Token where V: ~Copyable {
 
     public func store(_ value: consuming sending V) {
         _latch.store(value)

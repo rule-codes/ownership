@@ -25,14 +25,14 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads reference identity and release behavior`.`Outgoing value tokens expose the stored payload through copyable handles` {
     @Test
     func `token take() retrieves the stored value`() {
-        let outgoing = Ownership.Transfer.Value<Int>.Outgoing(42)
+        let outgoing = Ownership.Outgoing<Int>(42)
         let token = outgoing.token()
         #expect(token.take() == 42)
     }
 
     @Test
     func `token is Copyable — can be captured by multiple closures`() {
-        let outgoing = Ownership.Transfer.Value<Int>.Outgoing(10)
+        let outgoing = Ownership.Outgoing<Int>(10)
         let token = outgoing.token()
         let captureA: () -> Void = { _ = token }
         let captureB: () -> Void = { _ = token }
@@ -47,7 +47,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             var a: Int
             var b: Int
         }
-        let outgoing = Ownership.Transfer.Value<Payload>.Outgoing(Payload(a: 1, b: 2))
+        let outgoing = Ownership.Outgoing<Payload>(Payload(a: 1, b: 2))
         let token = outgoing.token()
         #expect(token.take() == Payload(a: 1, b: 2))
     }
@@ -56,14 +56,14 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads reference identity and release behavior`.`Incoming value tokens store payloads for optional consumption` {
     @Test
     func `token.store(_) then consume() round-trips`() {
-        let incoming = Ownership.Transfer.Value<Int>.Incoming()
+        let incoming = Ownership.Incoming<Int>()
         incoming.token.store(77)
         #expect(incoming.consume() == 77)
     }
 
     @Test
     func `token is Copyable`() {
-        let incoming = Ownership.Transfer.Value<Int>.Incoming()
+        let incoming = Ownership.Incoming<Int>()
         let token = incoming.token
         let _: () -> Void = { _ = token }
         token.store(99)
@@ -72,7 +72,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 
     @Test
     func `consume() returns nil on an empty slot`() {
-        let incoming = Ownership.Transfer.Value<Int>.Incoming()
+        let incoming = Ownership.Incoming<Int>()
         #expect(incoming.consume() == nil)
     }
 }
@@ -87,7 +87,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             init(_ id: Int) { self.id = id }
         }
         let node = Node(5)
-        let outgoing = unsafe Ownership.Transfer.Retained<Node>.Outgoing(node)
+        let outgoing = unsafe Ownership.Retained<Node>(node)
         let taken = outgoing.consume()
         #expect(taken.id == 5)
     }
@@ -99,7 +99,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             init(_ tag: Int) { self.tag = tag }
         }
         let marker = Marker(1)
-        let outgoing = unsafe Ownership.Transfer.Retained<Marker>.Outgoing(marker)
+        let outgoing = unsafe Ownership.Retained<Marker>(marker)
         let received = outgoing.consume()
         #expect(received === marker)
     }
@@ -112,7 +112,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             let probe = Probe()
             weakProbe = probe
 
-            unsafe (_ = Ownership.Transfer.Retained<Probe>.Outgoing(probe))
+            unsafe (_ = Ownership.Retained<Probe>(probe))
         }
         #expect(weakProbe == nil, "Outgoing dropped without consume must release the retain")
     }
@@ -125,7 +125,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             let id: Int
             init(_ id: Int) { self.id = id }
         }
-        let incoming = Ownership.Transfer.Retained<Service>.Incoming()
+        let incoming = Ownership.Incoming<Service>()
         let token = incoming.token
         token.store(Service(42))
         let received = incoming.consume()
@@ -135,7 +135,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
     @Test
     func `consume() returns nil on an empty slot`() {
         final class Service { init() {} }
-        let incoming = Ownership.Transfer.Retained<Service>.Incoming()
+        let incoming = Ownership.Incoming<Service>()
         #expect(incoming.consume() == nil)
     }
 
@@ -147,7 +147,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         }
         let marker = Marker(7)
         let markerID = ObjectIdentifier(marker)
-        let incoming = Ownership.Transfer.Retained<Marker>.Incoming()
+        let incoming = Ownership.Incoming<Marker>()
 
         incoming.token.store(marker)
         let received = incoming.consume()
@@ -158,8 +158,8 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads reference identity and release behavior`.`Composed incoming and outgoing transfers preserve channel payloads and identity` {
     @Test
     func `Outgoing + Incoming together model a bidirectional channel`() {
-        let request = Ownership.Transfer.Value<Int>.Outgoing(42)
-        let reply = Ownership.Transfer.Value<Int>.Incoming()
+        let request = Ownership.Outgoing<Int>(42)
+        let reply = Ownership.Incoming<Int>()
 
         let requestToken = request.token()
         let replyToken = reply.token
@@ -175,7 +175,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             let id: Int
             init(_ id: Int) { self.id = id }
         }
-        let incoming = Ownership.Transfer.Retained<Service>.Incoming()
+        let incoming = Ownership.Incoming<Service>()
         let producerToken = incoming.token
         let expected = Service(1)
         let expectedID = ObjectIdentifier(expected)

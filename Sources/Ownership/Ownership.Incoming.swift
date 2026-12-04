@@ -1,6 +1,7 @@
-extension Ownership.Transfer.Value where V: ~Copyable {
+extension Ownership {
 
-    public struct Incoming: ~Copyable {
+    /// A receiver that waits for one value, stored through a `Sendable` token.
+    public struct Incoming<V: ~Copyable>: ~Copyable {
         internal let _latch: Ownership.Latch<V>
 
         public init() {
@@ -9,7 +10,9 @@ extension Ownership.Transfer.Value where V: ~Copyable {
     }
 }
 
-extension Ownership.Transfer.Value.Incoming where V: ~Copyable {
+extension Ownership.Incoming: Sendable where V: AnyObject {}
+
+extension Ownership.Incoming where V: ~Copyable {
 
     public var token: Token {
         Token(_latch)

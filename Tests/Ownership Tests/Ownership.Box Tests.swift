@@ -151,7 +151,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
             clone: { Cell($0.n) }
         )
         var b = a
-        b.ensureUnique()
+        b.unshare()
         b.value.n = 99
         #expect(a.value.n == 1)
         #expect(b.value.n == 99)
@@ -160,7 +160,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
     @Test
     func `unguarded mutates in place after the gate`() {
         var a = Ownership.Box<[Int]>([1, 2])
-        let copied = a.ensureUnique()
+        let copied = a.unshare()
         #expect(!copied)
         unsafe a.unguarded.append(3)
         #expect(a.value == [1, 2, 3])

@@ -1,5 +1,6 @@
-extension Ownership.Transfer.Erased {
+extension Ownership.Erased {
 
+    /// A receiver that waits for one erased payload, stored through a `Token`.
     @safe
     public struct Incoming: ~Copyable, Sendable {
         internal let _latch: Ownership.Latch<Payload>
@@ -10,10 +11,10 @@ extension Ownership.Transfer.Erased {
     }
 }
 
-extension Ownership.Transfer.Erased.Incoming {
+extension Ownership.Erased.Incoming {
 
-    public var token: Token {
-        Token(_latch)
+    public var token: Ownership.Erased.Token {
+        Ownership.Erased.Token(_latch)
     }
 
     @unsafe

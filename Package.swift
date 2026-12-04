@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Ownership", targets: ["Ownership"]),
-
-        .library(name: "Ownership Foundation Integration", targets: ["Ownership Foundation Integration"]),
-        .library(name: "Ownership Test Support", targets: ["Ownership Test Support"]),
+        .library(name: "Ownership", targets: ["Ownership"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -36,27 +33,11 @@ let package = Package(
                 .enableExperimentalFeature("BuiltinModule")
             ]
         ),
-
-        .target(
-            name: "Ownership Foundation Integration",
-            dependencies: [
-                .target(name: "Ownership")
-            ],
-            path: "Sources/Ownership Foundation Integration"
-        ),
-        .target(
-            name: "Ownership Test Support",
-            dependencies: [
-                .target(name: "Ownership")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Ownership Tests",
             dependencies: [
                 .target(name: "Ownership"),
                 .product(name: "Tagged", package: "tagged"),
-                .target(name: "Ownership Test Support"),
             ],
             path: "Tests/Ownership Tests"
         ),

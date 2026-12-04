@@ -1,29 +1,29 @@
 import Ownership
 import Testing
 
-enum `Ownership.Transfer.Erased Tests` {}
+enum `Ownership.Erased Tests` {}
 
-extension `Ownership.Transfer.Erased Tests` {
+extension `Ownership.Erased Tests` {
     @Suite
     struct `Erased transfers preserve boxed payloads and destruction` {
     }
 }
 
-extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed payloads and destruction` {
+extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and destruction` {
     @Suite struct `Erased outgoing transfers consume or destroy their boxed payload` {}
 
     @Suite struct `Erased incoming transfers store boxed payloads for optional consumption` {}
 }
 
-extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed payloads and destruction`.`Erased outgoing transfers consume or destroy their boxed payload` {
+extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and destruction`.`Erased outgoing transfers consume or destroy their boxed payload` {
     @Test
     func `make then consume round-trips a struct payload`() {
         struct Payload: Equatable {
             var a: Int
             var b: Int
         }
-        let raw = unsafe Ownership.Transfer.Erased.`Outgoing`.make(Payload(a: 3, b: 4))
-        let payload: Payload = unsafe Ownership.Transfer.Erased.`Outgoing`.consume(raw)
+        let raw = unsafe Ownership.Erased.make(Payload(a: 3, b: 4))
+        let payload: Payload = unsafe Ownership.Erased.consume(raw)
         #expect(payload == Payload(a: 3, b: 4))
     }
 
@@ -34,24 +34,24 @@ extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed pay
         do {
             let sentinel = Sentinel()
             probe = sentinel
-            let raw = unsafe Ownership.Transfer.Erased.`Outgoing`.make(sentinel)
-            unsafe Ownership.Transfer.Erased.`Outgoing`.destroy(raw)
+            let raw = unsafe Ownership.Erased.make(sentinel)
+            unsafe Ownership.Erased.destroy(raw)
         }
 
         #expect(probe == nil)
     }
 }
 
-extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed payloads and destruction`.`Erased incoming transfers store boxed payloads for optional consumption` {
+extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and destruction`.`Erased incoming transfers store boxed payloads for optional consumption` {
     @Test
     func `token.store then consume round-trips a boxed struct`() {
         struct Payload: Equatable {
             var a: Int
             var b: Int
         }
-        let incoming = Ownership.Transfer.Erased.`Incoming`()
+        let incoming = Ownership.Erased.Incoming()
         let token = incoming.token
-        let raw = unsafe Ownership.Transfer.Erased.`Outgoing`.make(Payload(a: 1, b: 2))
+        let raw = unsafe Ownership.Erased.make(Payload(a: 1, b: 2))
         unsafe token.store(raw)
         let payload: Payload? = unsafe incoming.consume(Payload.self)
         #expect(payload == Payload(a: 1, b: 2))
@@ -59,7 +59,7 @@ extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed pay
 
     @Test
     func `consume() returns nil on an empty slot`() {
-        let incoming = Ownership.Transfer.Erased.`Incoming`()
+        let incoming = Ownership.Erased.Incoming()
         let value: Int? = unsafe incoming.consume(Int.self)
         #expect(value == nil)
     }
@@ -71,8 +71,8 @@ extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed pay
         do {
             let sentinel = Sentinel()
             probe = sentinel
-            let incoming = Ownership.Transfer.Erased.`Incoming`()
-            let raw = unsafe Ownership.Transfer.Erased.`Outgoing`.make(sentinel)
+            let incoming = Ownership.Erased.Incoming()
+            let raw = unsafe Ownership.Erased.make(sentinel)
             unsafe incoming.token.store(raw)
             _ = consume incoming
         }
@@ -87,8 +87,8 @@ extension `Ownership.Transfer.Erased Tests`.`Erased transfers preserve boxed pay
         do {
             let sentinel = Sentinel()
             probe = sentinel
-            let token = Ownership.Transfer.Erased.`Incoming`().token
-            let raw = unsafe Ownership.Transfer.Erased.`Outgoing`.make(sentinel)
+            let token = Ownership.Erased.Incoming().token
+            let raw = unsafe Ownership.Erased.make(sentinel)
             unsafe token.store(raw)
         }
 

@@ -39,7 +39,7 @@ extension Ownership.Box where Value: ~Copyable {
 
     @inlinable
     @discardableResult
-    public mutating func ensureUnique() -> Bool {
+    public mutating func unshare() -> Bool {
         guard !isKnownUniquelyReferenced(&storage) else { return false }
         guard let clone = storage._clone else {
 
@@ -56,7 +56,7 @@ extension Ownership.Box where Value: ~Copyable {
     public var value: Value {
         _read { yield storage.value }
         _modify {
-            ensureUnique()
+            unshare()
             yield &storage.value
         }
     }
