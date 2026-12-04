@@ -4,7 +4,7 @@ Use this package when you decide who owns a value, who may look at or change it,
 
 ## Laws
 
-- `Ownership.Box` copies share one storage, and so one `identity`, until a copy is mutated through `value`. That mutation first gives the copy its own storage by calling the `clone` closure; the other copies keep the old storage. `ensureUnique()` returns `true` exactly when it made such a copy. `clone()` always makes new storage, shared or not. `unguarded` reads and writes the current storage without this check.
+- `Ownership.Box` copies share one storage, and so one `identity`, until a copy is mutated through `value`. That mutation first gives the copy its own storage by calling the `clone` closure; the other copies keep the old storage. `unshare()` returns `true` exactly when it made such a copy. `clone()` always makes new storage, shared or not. `unguarded` reads and writes the current storage without this check.
 - Mutating a shared `Ownership.Box` whose `clone` is `nil` traps. A box of a `~Copyable` value without a clone can be copied and read, but only mutated while it is unique.
 - `Ownership.Box` calls `drain` once per storage, on the stored value, when the last copy sharing that storage is dropped, and then destroys the value. Storage made by copy-on-write keeps the same `drain` and `clone`.
 - `Ownership.Borrow(borrowing:)` on a `Copyable` value copies it into a heap buffer that the borrow and its copies keep alive, so later changes to the source are not seen. On a `~Copyable` value it points at the value in place. The pointer initializers keep nothing alive: the pointee must outlive the borrow, and with `unsafeAddress:` or `unsafeRawAddress:` the pointer must point into storage of the `owner` argument.
