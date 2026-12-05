@@ -1,4 +1,4 @@
-extension Ownership.Transfer.Value.Outgoing where V: ~Copyable {
+extension Ownership.Outgoing where V: ~Copyable {
 
     public struct Token: Sendable {
         internal let _latch: Ownership.Latch<V>
@@ -9,12 +9,12 @@ extension Ownership.Transfer.Value.Outgoing where V: ~Copyable {
     }
 }
 
-extension Ownership.Transfer.Value.Outgoing.Token where V: ~Copyable {
+extension Ownership.Outgoing.Token where V: ~Copyable {
 
     public func take() -> sending V {
         guard let value = _latch.take() else {
             preconditionFailure(
-                "Ownership.Transfer.Value.Outgoing.Token.take(): called twice or on a latch that was never filled"
+                "Ownership.Outgoing.Token.take(): called twice or on a latch that was never filled"
             )
         }
         return value

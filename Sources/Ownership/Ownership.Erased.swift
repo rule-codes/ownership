@@ -1,9 +1,11 @@
-extension Ownership.Transfer.Erased {
+extension Ownership {
 
-    public enum Outgoing {}
+    /// Type-erased payloads: a heap box that `make(_:)` fills and exactly one of
+    /// `consume(_:)` or `destroy(_:)` empties.
+    public enum Erased {}
 }
 
-extension Ownership.Transfer.Erased.Outgoing {
+extension Ownership.Erased {
 
     @unsafe
     public static func make<T>(
@@ -53,7 +55,7 @@ extension Ownership.Transfer.Erased.Outgoing {
     }
 }
 
-extension Ownership.Transfer.Erased.Outgoing {
+extension Ownership.Erased {
 
     @unsafe
     public static func destroy(_ ptr: UnsafeMutableRawPointer) {

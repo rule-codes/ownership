@@ -1,4 +1,4 @@
-extension Ownership.Transfer.Erased.Outgoing {
+extension Ownership.Erased {
 
     @safe
     package struct Header {

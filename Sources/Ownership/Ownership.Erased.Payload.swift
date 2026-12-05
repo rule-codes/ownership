@@ -1,4 +1,4 @@
-extension Ownership.Transfer.Erased.Incoming {
+extension Ownership.Erased {
 
     /// Sole owner of a stored erased box: dropping it destroys the payload.
     @safe
@@ -12,20 +12,20 @@ extension Ownership.Transfer.Erased.Incoming {
 
         deinit {
             if let raw = unsafe _raw {
-                unsafe Ownership.Transfer.Erased.Outgoing.destroy(raw)
+                unsafe Ownership.Erased.destroy(raw)
             }
         }
     }
 }
 
-extension Ownership.Transfer.Erased.Incoming.Payload {
+extension Ownership.Erased.Payload {
 
     @unsafe
     internal consuming func consume<T>(_ type: T.Type) -> T {
         guard let raw = unsafe _raw else {
-            preconditionFailure("Ownership.Transfer.Erased.Incoming.Payload: consumed without a stored box")
+            preconditionFailure("Ownership.Erased.Payload: consumed without a stored box")
         }
         unsafe (_raw = nil)
-        return unsafe Ownership.Transfer.Erased.Outgoing.consume(raw)
+        return unsafe Ownership.Erased.consume(raw)
     }
 }

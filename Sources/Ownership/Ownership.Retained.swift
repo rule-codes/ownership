@@ -1,9 +1,9 @@
-extension Ownership.Transfer.Retained {
+extension Ownership {
 
+    /// One retain of an object, handed to one receiver.
     @safe
     @frozen
-
-    public struct Outgoing: ~Copyable, @unchecked Sendable {
+    public struct Retained<T: AnyObject>: ~Copyable, @unchecked Sendable {
 
         internal let raw: UnsafeMutableRawPointer
 
@@ -23,7 +23,7 @@ extension Ownership.Transfer.Retained {
     }
 }
 
-extension Ownership.Transfer.Retained.Outgoing where T: Copyable {
+extension Ownership.Retained where T: Copyable {
 
     public consuming func consume() -> T {
         let retained = unsafe Unmanaged<T>.fromOpaque(UnsafeRawPointer(raw)).takeRetainedValue()
