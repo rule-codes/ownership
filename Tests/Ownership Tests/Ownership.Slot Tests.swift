@@ -118,7 +118,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
     func `slot is reusable across many store/take cycles`() {
         let slot = Ownership.Slot<Int>()
         var total = 0
-        (1...100).forEach { i in
+        for i in (1...100) {
             slot.move.in(i)
             total += slot.move.out
         }
