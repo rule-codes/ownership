@@ -1,6 +1,6 @@
 extension Ownership {
 
-    @frozen public enum Erased {}
+    public enum Erased {}
 }
 
 extension Ownership.Erased {
