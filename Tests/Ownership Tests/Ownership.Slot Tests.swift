@@ -1,4 +1,5 @@
 import Ownership
+import Synchronization
 import Testing
 
 enum `Ownership.Slot Tests` {}
@@ -181,5 +182,43 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
 
         #expect(consumed.count == iterations)
         #expect(consumed == Array(1...iterations))
+    }
+}
+
+private final class SlotDestructions: Sendable {
+    let count = Mutex(0)
+}
+
+extension `Ownership.Slot Tests` {
+    @Suite
+    struct `Unchecked slot access traps where checked access hands back` {
+        @Test
+        func `move.in into a full slot traps`() async {
+            await #expect(processExitsWith: .failure) {
+                Ownership.Slot(1).move.in(2)
+            }
+        }
+
+        @Test
+        func `move.out of an empty slot traps`() async {
+            await #expect(processExitsWith: .failure) {
+                _ = Ownership.Slot<Int>().move.out
+            }
+        }
+
+        @Test
+        func `dropping a full slot destroys its value`() {
+            let destructions = SlotDestructions()
+            struct Payload: ~Copyable {
+                let destructions: SlotDestructions
+                deinit { destructions.count.withLock { $0 += 1 } }
+            }
+            do {
+                let slot = Ownership.Slot(Payload(destructions: destructions))
+                #expect(slot.isFull)
+                #expect(destructions.count.withLock { $0 } == 0)
+            }
+            #expect(destructions.count.withLock { $0 } == 1)
+        }
     }
 }

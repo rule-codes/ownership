@@ -209,6 +209,14 @@ extension `Ownership.Latch Tests` {
         }
 
         @Test
+        func `storing into a full latch traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let latch = Ownership.Latch(1)
+                latch.store(2)
+            }
+        }
+
+        @Test
         func `storing after consumption fails instead of republishing a value`() async {
             await #expect(processExitsWith: .failure) {
                 let latch = Ownership.Latch(1)

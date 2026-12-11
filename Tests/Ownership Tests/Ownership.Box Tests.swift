@@ -1,4 +1,5 @@
 import Ownership
+import Synchronization
 import Testing
 
 enum `Ownership.Box Tests` {}
@@ -240,6 +241,61 @@ extension `Ownership.Box Tests` {
             #expect(original.value == [0])
             #expect(results.count == 32)
             #expect(Set(results) == Set((1...32).map { [0, $0] }))
+        }
+    }
+}
+
+private final class Drains: Sendable {
+    let values = Mutex<[Int]>([])
+}
+
+extension `Ownership.Box Tests` {
+    @Suite
+    struct `Box copies share storage until one is mutated, and each storage is drained once` {
+        @Test
+        func `unshare() is true exactly when it copies shared storage`() {
+            var a = Ownership.Box<Int>(1)
+            let uniqueCopied = a.unshare()
+            #expect(!uniqueCopied)
+            let identity = a.identity
+            var b = a
+            let sharedCopied = b.unshare()
+            #expect(sharedCopied)
+            #expect(b.identity != identity)
+            #expect(a.identity == identity)
+            let bCopiedAgain = b.unshare()
+            let aCopiedAgain = a.unshare()
+            #expect(!bCopiedAgain)
+            #expect(!aCopiedAgain)
+        }
+
+        @Test
+        func `mutating a shared box without a clone traps`() async {
+            await #expect(processExitsWith: .failure) {
+                var a = Ownership.Box<Int>(1, drain: { _ in }, clone: nil)
+                let b = a
+                a.value = 2
+                #expect(b.value == 1)
+            }
+        }
+
+        @Test
+        func `drain runs once per storage, on its value, when the last copy is dropped`() {
+            let drains = Drains()
+            do {
+                let a = Ownership.Box<Int>(
+                    1,
+                    drain: { value in drains.values.withLock { $0.append(value) } },
+                    clone: { $0 }
+                )
+                var b = a
+                var c = a
+                b.value = 2
+                c.value = 3
+                #expect(drains.values.withLock { $0 }.isEmpty)
+                #expect(a.value == 1)
+            }
+            #expect(drains.values.withLock { $0 }.sorted() == [1, 2, 3])
         }
     }
 }

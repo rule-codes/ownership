@@ -185,3 +185,53 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         #expect(got.map(ObjectIdentifier.init) == expectedID)
     }
 }
+
+extension `Ownership.Transfer Tests` {
+    @Suite
+    struct `Tokens hand a value over once` {
+        @Test
+        func `a second take through any copy of an outgoing token traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let token = Ownership.Outgoing<Int>(1).token()
+                let copy = token
+                _ = token.take()
+                _ = copy.take()
+            }
+        }
+
+        @Test
+        func `a second store through an incoming token traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let incoming = Ownership.Incoming<Int>()
+                incoming.token.store(1)
+                incoming.token.store(2)
+                _ = incoming.consume()
+            }
+        }
+
+        @Test
+        func `a store after the receiver consumed the value traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let incoming = Ownership.Incoming<Int>()
+                let token = incoming.token
+                token.store(1)
+                _ = incoming.consume()
+                token.store(2)
+            }
+        }
+
+        @Test
+        func `the raw-pointer initializer of Retained adopts the retain it is given and adds none`() {
+            final class Probe {}
+            weak var weakProbe: Probe?
+            do {
+                let probe = Probe()
+                weakProbe = probe
+                let pointer = unsafe UnsafeRawPointer(Unmanaged.passRetained(probe).toOpaque())
+                let retained = unsafe Ownership.Retained<Probe>(pointer)
+                #expect(retained.consume() === probe)
+            }
+            #expect(weakProbe == nil)
+        }
+    }
+}
