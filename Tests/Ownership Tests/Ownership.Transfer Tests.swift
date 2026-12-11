@@ -112,7 +112,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
             let probe = Probe()
             weakProbe = probe
 
-            unsafe (_ = Ownership.Retained<Probe>(probe))
+            unsafe _ = Ownership.Retained<Probe>(probe)
         }
         #expect(weakProbe == nil, "Outgoing dropped without consume must release the retain")
     }

@@ -13,12 +13,12 @@ extension Ownership {
 
         public init() {
             _state = Atomic(State.empty)
-            unsafe (_storage = .allocate(capacity: 1))
+            unsafe _storage = .allocate(capacity: 1)
         }
 
         public init(_ value: consuming sending Value) {
             _state = Atomic(State.initializing)
-            unsafe (_storage = .allocate(capacity: 1))
+            unsafe _storage = .allocate(capacity: 1)
             unsafe _storage.initialize(to: value)
             _state.store(State.full, ordering: .releasing)
         }

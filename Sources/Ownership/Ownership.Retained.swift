@@ -1,6 +1,5 @@
 extension Ownership {
 
-    /// One retain of an object, handed to one receiver.
     @safe
     @frozen
     public struct Retained<T: AnyObject>: ~Copyable, @unchecked Sendable {
@@ -9,12 +8,14 @@ extension Ownership {
 
         @unsafe
         public init(_ instance: T) {
-            unsafe (self.raw = UnsafeMutableRawPointer(Unmanaged.passRetained(instance).toOpaque()))
+            unsafe self.raw = UnsafeMutableRawPointer(Unmanaged.passRetained(instance).toOpaque())
         }
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
         public init(_ ptr: UnsafeRawPointer) {
-            unsafe (self.raw = UnsafeMutableRawPointer(mutating: ptr))
+            unsafe self.raw = UnsafeMutableRawPointer(mutating: ptr)
         }
 
         deinit {

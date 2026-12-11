@@ -1,8 +1,7 @@
 extension Ownership.Erased {
 
-    /// A receiver that waits for one erased payload, stored through a `Token`.
     @safe
-    public struct Incoming: ~Copyable, Sendable {
+    @frozen public struct Incoming: ~Copyable, Sendable {
         internal let _latch: Ownership.Latch<Payload>
 
         public init() {

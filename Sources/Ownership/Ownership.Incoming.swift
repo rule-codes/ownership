@@ -1,7 +1,6 @@
 extension Ownership {
 
-    /// A receiver that waits for one value, stored through a `Sendable` token.
-    public struct Incoming<V: ~Copyable>: ~Copyable {
+    @frozen public struct Incoming<V: ~Copyable>: ~Copyable {
         internal let _latch: Ownership.Latch<V>
 
         public init() {

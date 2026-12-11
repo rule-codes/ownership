@@ -1,13 +1,13 @@
 extension Ownership.Erased {
 
-    /// Sole owner of a stored erased box: dropping it destroys the payload.
     @safe
+    @usableFromInline
     internal struct Payload: ~Copyable {
         private var _raw: UnsafeMutableRawPointer?
 
         @unsafe
         internal init(_ raw: UnsafeMutableRawPointer) {
-            unsafe (_raw = raw)
+            unsafe _raw = raw
         }
 
         deinit {
@@ -25,7 +25,7 @@ extension Ownership.Erased.Payload {
         guard let raw = unsafe _raw else {
             preconditionFailure("Ownership.Erased.Payload: consumed without a stored box")
         }
-        unsafe (_raw = nil)
+        unsafe _raw = nil
         return unsafe Ownership.Erased.consume(raw)
     }
 }

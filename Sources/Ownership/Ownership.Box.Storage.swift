@@ -27,7 +27,7 @@ extension Ownership.Box where Value: ~Copyable {
         ) {
             let payload = UnsafeMutablePointer<Value>.allocate(capacity: 1)
             unsafe payload.initialize(to: value)
-            unsafe (self._payload = payload)
+            unsafe self._payload = payload
             self._drain = drain
             self._clone = clone
         }

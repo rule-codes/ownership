@@ -7,7 +7,7 @@ internal final class _Ownership_Borrow_OwnedBuffer<Value> {
 
     @inlinable
     package init(copying value: consuming Value) {
-        unsafe (self._pointer = UnsafeMutablePointer<Value>.allocate(capacity: 1))
+        unsafe self._pointer = UnsafeMutablePointer<Value>.allocate(capacity: 1)
         unsafe self._pointer.initialize(to: value)
     }
 

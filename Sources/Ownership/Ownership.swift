@@ -1,1 +1,1 @@
-public enum Ownership {}
+@frozen public enum Ownership {}

@@ -12,7 +12,7 @@ extension Ownership.Erased {
             destroyPayload: @escaping (UnsafeMutableRawPointer, Int) -> Void
         ) {
             self.payloadOffset = payloadOffset
-            unsafe (self.destroyPayload = destroyPayload)
+            unsafe self.destroyPayload = destroyPayload
         }
     }
 }

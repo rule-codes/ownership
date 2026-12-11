@@ -1,18 +1,44 @@
 # ownership
 
-Use this package when you decide who owns a value, who may look at or change it, and how it moves to another owner or task. Start from `Ownership.Unique<Value>` for one owner of a heap-allocated value (including `~Copyable` ones), `Ownership.Box<Value>` for a value-semantic heap box with copy-on-write, `Ownership.Mutable<Value>` or `Ownership.Immutable<Value>` for a shared class owner, `Ownership.Borrow<Value>` and `Ownership.Inout<Value>` for a lifetime-checked read or write view of storage someone else owns, `Ownership.Latch<Value>` for a one-shot hand-off and `Ownership.Slot<Value>` for a reusable one, and `Ownership.Outgoing` with `Ownership.Incoming`, `Ownership.Retained` or `Ownership.Erased` to move a value, a retained object or a type-erased payload through a `Sendable` token. To refer to a class instance without owning it, use the sibling package reference instead.
+Use this package when you decide who owns a value, who may look at or change it, and how it moves to another owner or task.
 
-## Laws
+Class: atom.
 
-- `Ownership.Box` copies share one storage, and so one `identity`, until a copy is mutated through `value`. That mutation first gives the copy its own storage by calling the `clone` closure; the other copies keep the old storage. `unshare()` returns `true` exactly when it made such a copy. `clone()` always makes new storage, shared or not. `unguarded` reads and writes the current storage without this check.
-- Mutating a shared `Ownership.Box` whose `clone` is `nil` traps. A box of a `~Copyable` value without a clone can be copied and read, but only mutated while it is unique.
-- `Ownership.Box` calls `drain` once per storage, on the stored value, when the last copy sharing that storage is dropped, and then destroys the value. Storage made by copy-on-write keeps the same `drain` and `clone`.
-- `Ownership.Borrow(borrowing:)` on a `Copyable` value copies it into a heap buffer that the borrow and its copies keep alive, so later changes to the source are not seen. On a `~Copyable` value it points at the value in place. The pointer initializers keep nothing alive: the pointee must outlive the borrow, and with `unsafeAddress:` or `unsafeRawAddress:` the pointer must point into storage of the `owner` argument.
-- Writes through `Ownership.Inout.value` go straight to the source storage; nothing is copied back later.
-- `Ownership.Mutable` aliases share one stored value with no synchronization, so it is not `Sendable`. `Ownership.Mutable.Unchecked` only asserts that the caller makes cross-task use safe.
-- `Ownership.Latch` holds at most one value over its whole life. Its states only advance: empty, then full, then taken. `take()` returns the value to exactly one caller, even under concurrent calls, and `nil` before a value is stored and after it is taken. `store(_:)` traps when a value is present or has already been taken. Dropping a full latch destroys its value; after `take()` the caller owns it.
-- `Ownership.Slot` is reusable: after `take()` it is empty and accepts another `store(_:)`. It never waits or traps on contention: `store(_:)` hands the value back when the slot is not empty (including while another store or take is in progress), and `take()` returns `nil` when it is not full. `store(__unchecked:)`, `take(__unchecked:)`, `Ownership.Slot.Move.in(_:)` and `Ownership.Slot.Move.out` trap in those cases instead. With one producer and one consumer, every stored value is taken exactly once and in order. Dropping a full slot destroys its value.
-- Both state machines publish with release and observe with acquire ordering: a value written by `store(_:)` is fully visible to the `take()` that receives it.
-- `Ownership.Outgoing.Token.take()` succeeds once; a second call on any copy of the token traps. An `Ownership.Incoming.Token` may store once; a second store traps, and so does a store after the receiver has consumed the value. `consume()` returns `nil` when nothing was stored yet.
-- `Ownership.Retained` holds one retain of its object. `consume()` hands that retain to the caller; dropping it without consuming it releases the retain. The raw-pointer initializer adopts a pointer that already carries one retain, as from `Unmanaged.passRetained`, and does not add another.
-- A pointer from `Ownership.Erased.make(_:)` must reach exactly one of `consume(_:)` or `destroy(_:)`, and `consume` (directly or through `Ownership.Erased.Incoming.consume(_:)`) must name the same type that `make` stored. `destroy(_:)` runs the payload's deinitializer without knowing its type. `Ownership.Erased.Pointer` only carries the address across tasks; it owns nothing.
+## Products
+
+- `Ownership` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Ownership
+
+- `Ownership` (enum)
+- `Ownership.Borrow` (struct)
+- `Ownership.Borrow.Protocol` (typealias)
+- `Ownership.Box` (struct)
+- `Ownership.Erased` (enum)
+- `Ownership.Erased.Incoming` (struct)
+- `Ownership.Erased.Pointer` (struct)
+- `Ownership.Erased.Token` (struct)
+- `Ownership.Immutable` (class)
+- `Ownership.Incoming` (struct)
+- `Ownership.Incoming.Token` (struct)
+- `Ownership.Inout` (struct)
+- `Ownership.Latch` (class)
+- `Ownership.Mutable` (class)
+- `Ownership.Mutable.Unchecked` (struct)
+- `Ownership.Outgoing` (struct)
+- `Ownership.Outgoing.Token` (struct)
+- `Ownership.Retained` (struct)
+- `Ownership.Slot` (class)
+- `Ownership.Slot.Move` (struct)
+- `Ownership.Unique` (struct)
+- `Tagged.Borrowed` (typealias)

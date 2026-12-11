@@ -7,7 +7,7 @@ extension Ownership.Slot where Value: ~Copyable {
 
 extension Ownership.Slot where Value: ~Copyable {
 
-    public struct Move {
+    @frozen public struct Move {
         @usableFromInline
         let slot: Ownership.Slot<Value>
 

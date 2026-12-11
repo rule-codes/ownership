@@ -1,6 +1,6 @@
 extension Ownership.Mutable where Value: ~Copyable {
 
-    public struct Unchecked: @unchecked Sendable {
+    @frozen public struct Unchecked: @unchecked Sendable {
 
         public let mutable: Ownership.Mutable<Value>
 

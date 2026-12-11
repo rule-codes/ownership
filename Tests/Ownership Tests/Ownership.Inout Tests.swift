@@ -164,10 +164,10 @@ extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and 
     func `Inout construction type checks for a nonescapable resource`() {
 
         let _ = { (storage: UnsafeMutableRawPointer, owner: inout Int) in
-            unsafe (_ = Ownership.Inout<NEResource>(
+            unsafe _ = Ownership.Inout<NEResource>(
                 unsafeRawAddress: storage,
                 mutating: &owner
-            ))
+            )
         }
         #expect(true)
     }

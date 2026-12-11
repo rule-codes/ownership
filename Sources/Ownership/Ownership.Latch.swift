@@ -15,13 +15,13 @@ extension Ownership {
             _state = Atomic(State.initializing)
             let p = UnsafeMutablePointer<Value>.allocate(capacity: 1)
             unsafe p.initialize(to: value)
-            unsafe (_storage = p)
+            unsafe _storage = p
             _state.store(State.full, ordering: .releasing)
         }
 
         public init() {
             _state = Atomic(State.empty)
-            unsafe (_storage = nil)
+            unsafe _storage = nil
         }
 
         deinit {
@@ -61,7 +61,7 @@ extension Ownership.Latch where Value: ~Copyable {
 
         let p = UnsafeMutablePointer<Value>.allocate(capacity: 1)
         unsafe p.initialize(to: value)
-        unsafe (_storage = p)
+        unsafe _storage = p
 
         _state.store(State.full, ordering: .releasing)
     }
@@ -85,7 +85,7 @@ extension Ownership.Latch where Value: ~Copyable {
                 "Ownership.Latch: state-CAS succeeded but _storage was nil — protocol violation"
             )
         }
-        unsafe (_storage = nil)
+        unsafe _storage = nil
         let value = unsafe p.move()
         unsafe p.deallocate()
         return value

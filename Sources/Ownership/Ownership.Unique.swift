@@ -13,7 +13,7 @@ extension Ownership {
         public init(_ initialValue: consuming Value) {
             let storage = UnsafeMutablePointer<Value>.allocate(capacity: 1)
             unsafe storage.initialize(to: initialValue)
-            unsafe (self._storage = storage)
+            unsafe self._storage = storage
         }
 
         deinit {
