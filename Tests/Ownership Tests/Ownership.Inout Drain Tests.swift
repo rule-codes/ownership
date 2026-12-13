@@ -1,11 +1,13 @@
 import Ownership
 import Testing
 
-@Suite
-struct `Draining inout backed views reaches an empty state` {
+extension `Ownership.Inout Tests` {
+    @Suite
+    struct `Draining inout backed views reaches an empty state` {
+    }
 }
 
-extension `Draining inout backed views reaches an empty state` {
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state` {
     @Suite struct `Repeated draining through an inout view terminates` {}
 
     @Suite struct `Draining across a function boundary reaches exhaustion` {}
@@ -13,7 +15,7 @@ extension `Draining inout backed views reaches an empty state` {
     @Suite struct `Builder draining terminates for copyable and noncopyable elements` {}
 }
 
-extension `Draining inout backed views reaches an empty state` {
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state` {
     struct Header {
         var head: Int = 0
         var count: Int = 0
@@ -65,8 +67,8 @@ extension `Draining inout backed views reaches an empty state` {
     enum Builder<E: ~Copyable> {}
 }
 
-extension `Draining inout backed views reaches an empty state`.Ring where E: ~Copyable {
-    typealias Fixture = `Draining inout backed views reaches an empty state`
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Ring where E: ~Copyable {
+    typealias Fixture = `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`
 
     var count: Int { header.count }
     var isEmpty: Bool { count == 0 }
@@ -107,20 +109,20 @@ extension `Draining inout backed views reaches an empty state`.Ring where E: ~Co
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.Pop where E: ~Copyable {
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Pop where E: ~Copyable {
     mutating func front() -> E? {
         base.value.popFront()
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.Push where E: ~Copyable {
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Push where E: ~Copyable {
     mutating func back(_ element: consuming E) {
         base.value.pushBack(element)
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.Builder where E: ~Copyable {
-    typealias Ring = `Draining inout backed views reaches an empty state`.Ring<E>
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Builder where E: ~Copyable {
+    typealias Ring = `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Ring<E>
 
     static func buildExpression(_ expression: consuming E) -> Ring {
         var result = Ring(capacity: 64)
@@ -145,8 +147,8 @@ extension `Draining inout backed views reaches an empty state`.Builder where E: 
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.`Repeated draining through an inout view terminates` {
-    typealias Ring = `Draining inout backed views reaches an empty state`.Ring
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.`Repeated draining through an inout view terminates` {
+    typealias Ring = `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Ring
 
     @Test
     func `while-not-empty drain through an Inout-backed view terminates`() {
@@ -167,8 +169,8 @@ extension `Draining inout backed views reaches an empty state`.`Repeated drainin
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.`Draining across a function boundary reaches exhaustion` {
-    typealias Ring = `Draining inout backed views reaches an empty state`.Ring
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.`Draining across a function boundary reaches exhaustion` {
+    typealias Ring = `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Ring
 
     @Test
     func `drain across a non-inlined boundary terminates`() {
@@ -193,8 +195,8 @@ extension `Draining inout backed views reaches an empty state`.`Draining across 
     }
 }
 
-extension `Draining inout backed views reaches an empty state`.`Builder draining terminates for copyable and noncopyable elements` {
-    typealias Ring = `Draining inout backed views reaches an empty state`.Ring
+extension `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.`Builder draining terminates for copyable and noncopyable elements` {
+    typealias Ring = `Ownership.Inout Tests`.`Draining inout backed views reaches an empty state`.Ring
 
     @Test
     func `builder drain terminates (Copyable element)`() {

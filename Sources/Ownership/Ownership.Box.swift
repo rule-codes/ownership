@@ -48,13 +48,6 @@ extension Ownership.Box where Value: ~Copyable {
         storage = Storage(clone(storage.value), drain: storage._drain, clone: storage._clone)
         return true
     }
-
-    @available(*, deprecated, renamed: "unshare()")
-    @inlinable
-    @discardableResult
-    public mutating func ensureUnique() -> Bool {
-        unshare()
-    }
 }
 
 extension Ownership.Box where Value: ~Copyable {

@@ -19,7 +19,7 @@ extension Ownership {
             self._owner = owner
         }
 
-        public typealias `Protocol` = __Ownership_Borrow_Protocol
+        public typealias `Protocol` = __OwnershipBorrowProtocol
     }
 }
 

@@ -1,6 +1,8 @@
 extension Ownership.Erased {
 
     @safe
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the pointer is immutable after init; the caller who erases the memory owns it and its synchronisation, which is the point of this type.
     @frozen public struct Pointer: @unchecked Sendable {
 
         @unsafe

@@ -2,6 +2,8 @@ extension Ownership {
 
     @safe
     @frozen
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the retained pointer is immutable after init and the type is noncopyable, so the one owner that holds the retain moves it, and releases it once.
     public struct Retained<T: AnyObject>: ~Copyable, @unchecked Sendable {
 
         internal let raw: UnsafeMutableRawPointer
