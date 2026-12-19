@@ -25,10 +25,9 @@ extension Ownership {
 
 extension Ownership.Borrow where Value: ~Copyable {
 
+    @unsafe
     @inlinable
     @_lifetime(borrow pointer)
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public init(_ pointer: UnsafePointer<Value>) {
         unsafe self._pointer = UnsafeRawPointer(pointer)
         self._owner = nil
@@ -60,8 +59,6 @@ extension Ownership.Borrow where Value: ~Copyable {
     @unsafe
     @inlinable
     @_lifetime(borrow owner)
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public init<Owner: ~Copyable & ~Escapable>(
         unsafeAddress pointer: UnsafePointer<Value>,
         borrowing owner: borrowing Owner
@@ -76,8 +73,6 @@ extension Ownership.Borrow where Value: ~Copyable & ~Escapable {
     @unsafe
     @inlinable
     @_lifetime(borrow owner)
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public init<Owner: ~Copyable & ~Escapable>(
         unsafeRawAddress pointer: UnsafeRawPointer,
         borrowing owner: borrowing Owner

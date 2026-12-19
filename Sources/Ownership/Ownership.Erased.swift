@@ -6,8 +6,6 @@ extension Ownership {
 extension Ownership.Erased {
 
     @unsafe
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public static func make<T>(
         _ value: T
     ) -> UnsafeMutableRawPointer {
@@ -43,8 +41,6 @@ extension Ownership.Erased {
     }
 
     @unsafe
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public static func consume<T>(
         _ ptr: UnsafeMutableRawPointer
     ) -> T {
@@ -60,8 +56,6 @@ extension Ownership.Erased {
 extension Ownership.Erased {
 
     @unsafe
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the pointer is the point of this declaration: it borrows or erases memory that the caller owns.
     public static func destroy(_ ptr: UnsafeMutableRawPointer) {
         let headerPtr = unsafe ptr.assumingMemoryBound(to: Header.self)
         let header = unsafe headerPtr.move()
