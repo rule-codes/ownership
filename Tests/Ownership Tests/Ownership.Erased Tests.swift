@@ -94,4 +94,14 @@ extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and
 
         #expect(probe == nil)
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an erased pointer carries the address across tasks and owns nothing`() async {
+        let raw = unsafe Ownership.Erased.make(41)
+        let pointer = unsafe Ownership.Erased.Pointer(raw)
+        let payload: Int = await Task.detached {
+            unsafe Ownership.Erased.consume(pointer.raw)
+        }.value
+        #expect(payload == 41)
+    }
 }
