@@ -134,7 +134,7 @@ private final class LatchDestructions: Sendable {
 extension `Ownership.Latch Tests` {
     @Suite
     struct `Latch transfers preserve single delivery and payload destruction` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `initialization transfers a disconnected mutable object to another task`() async {
             final class Payload {
                 var value: Int
@@ -152,7 +152,7 @@ extension `Ownership.Latch Tests` {
             #expect(!latch.hasValue)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `concurrent takers receive a noncopyable payload exactly once`() async {
             struct Payload: ~Copyable { let value: Int }
             let latch = Ownership.Latch(Payload(value: 42))
@@ -208,7 +208,7 @@ extension `Ownership.Latch Tests` {
             #expect(destructions.count.withLock { $0 } == 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `storing into a full latch traps`() async {
             await #expect(processExitsWith: .failure) {
                 let latch = Ownership.Latch(1)
@@ -216,7 +216,7 @@ extension `Ownership.Latch Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `storing after consumption fails instead of republishing a value`() async {
             await #expect(processExitsWith: .failure) {
                 let latch = Ownership.Latch(1)

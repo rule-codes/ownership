@@ -189,7 +189,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 extension `Ownership.Transfer Tests` {
     @Suite
     struct `Tokens hand a value over once` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a second take through any copy of an outgoing token traps`() async {
             await #expect(processExitsWith: .failure) {
                 let token = Ownership.Outgoing<Int>(1).token()
@@ -199,7 +199,7 @@ extension `Ownership.Transfer Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a second store through an incoming token traps`() async {
             await #expect(processExitsWith: .failure) {
                 let incoming = Ownership.Incoming<Int>()
@@ -209,7 +209,7 @@ extension `Ownership.Transfer Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a store after the receiver consumed the value traps`() async {
             await #expect(processExitsWith: .failure) {
                 let incoming = Ownership.Incoming<Int>()

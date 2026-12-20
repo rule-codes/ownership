@@ -39,7 +39,7 @@ extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and 
         #expect(source == 200)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `value get returns current source value (Copyable Value)`() {
         var source = 42
         func read(_ value: inout Int) -> Int {
@@ -172,7 +172,7 @@ extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and 
         #expect(true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An inout wrapper writes back a copyable integer value`() {
         var source = 0
         func write(_ value: inout Int) {
@@ -183,7 +183,7 @@ extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and 
         #expect(source == 99)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An inout wrapper writes back a noncopyable escapable payload`() {
         struct Payload: ~Copyable { var n: Int }
         var source = Payload(n: 0)

@@ -74,7 +74,7 @@ extension `Ownership.Mutable Tests`.`Mutable owners share direct access to their
 }
 
 extension `Ownership.Mutable Tests`.`Mutable owners share direct access to their stored value`.`Unchecked mutable wrappers permit explicit transfer across tasks` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Unchecked opt-in wraps a Mutable and passes across Sendable`() async {
         let unchecked = Ownership.Mutable<Int>.Unchecked(0)
         unchecked.mutable.value = 42
