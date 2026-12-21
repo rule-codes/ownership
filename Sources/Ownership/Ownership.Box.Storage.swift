@@ -1,11 +1,28 @@
 extension Ownership.Box where Value: ~Copyable {
 
+    /// The one heap object of a box: its strategy in the header and its value inline in the tail.
     @safe
     @usableFromInline
-    internal final class Storage {
+    internal final class Storage: ManagedBuffer<Strategy, Value> {
 
+        /// Makes the storage of `value` in one allocation.
         @usableFromInline
-        internal let _payload: UnsafeMutablePointer<Value>
+        internal static func make(
+            _ value: consuming Value,
+            drain: @escaping @Sendable (inout Value) -> Void,
+            clone: (@Sendable (borrowing Value) -> Value)? = nil
+        ) -> Storage {
+            let buffer = Storage.create(minimumCapacity: 1) { _ in Strategy(drain: drain, clone: clone) }
+            let storage = unsafe unsafeDowncast(buffer, to: Storage.self)
+            unsafe storage._payload.initialize(to: value)
+            return storage
+        }
+
+        /// The address of the value, stable while the storage lives.
+        @usableFromInline
+        internal var _payload: UnsafeMutablePointer<Value> {
+            unsafe withUnsafeMutablePointerToElements { unsafe $0 }
+        }
 
         @usableFromInline
         internal var value: Value {
@@ -14,28 +31,14 @@ extension Ownership.Box where Value: ~Copyable {
         }
 
         @usableFromInline
-        internal let _drain: @Sendable (inout Value) -> Void
+        internal var _drain: @Sendable (inout Value) -> Void { header.drain }
 
         @usableFromInline
-        internal let _clone: (@Sendable (borrowing Value) -> Value)?
-
-        @usableFromInline
-        internal init(
-            _ value: consuming Value,
-            drain: @escaping @Sendable (inout Value) -> Void,
-            clone: (@Sendable (borrowing Value) -> Value)? = nil
-        ) {
-            let payload = UnsafeMutablePointer<Value>.allocate(capacity: 1)
-            unsafe payload.initialize(to: value)
-            unsafe self._payload = payload
-            self._drain = drain
-            self._clone = clone
-        }
+        internal var _clone: (@Sendable (borrowing Value) -> Value)? { header.clone }
 
         deinit {
             _drain(&value)
             unsafe _payload.deinitialize(count: 1)
-            unsafe _payload.deallocate()
             _fixLifetime(self)
         }
     }

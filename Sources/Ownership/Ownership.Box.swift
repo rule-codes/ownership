@@ -12,7 +12,7 @@ extension Ownership {
             drain: @escaping @Sendable (inout Value) -> Void,
             clone: (@Sendable (borrowing Value) -> Value)? = nil
         ) {
-            self.storage = Storage(value, drain: drain, clone: clone)
+            self.storage = Storage.make(value, drain: drain, clone: clone)
         }
 
         @usableFromInline
@@ -45,7 +45,7 @@ extension Ownership.Box where Value: ~Copyable {
 
             preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
         }
-        storage = Storage(clone(storage.value), drain: storage._drain, clone: storage._clone)
+        storage = Storage.make(clone(storage.value), drain: storage._drain, clone: storage._clone)
         return true
     }
 }
@@ -78,7 +78,7 @@ extension Ownership.Box where Value: Copyable {
 
     @inlinable
     public borrowing func clone() -> Ownership.Box<Value> {
-        Ownership.Box(storage: Storage(storage.value, drain: storage._drain, clone: storage._clone))
+        Ownership.Box(storage: Storage.make(storage.value, drain: storage._drain, clone: storage._clone))
     }
 }
 

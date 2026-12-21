@@ -11,30 +11,19 @@ extension Ownership {
         @usableFromInline
         let _state: Atomic<Int>
 
+        // SAFETY: the atomic state orders every access: one store writes it before a release, and one take that acquires moves it out, so the value moves between threads alone.
         @usableFromInline
-        var _storage: UnsafeMutablePointer<Value>?
+        nonisolated(unsafe) var _storage: Value?
 
         public init(_ value: consuming sending Value) {
             _state = Atomic(State.initializing)
-            let p = UnsafeMutablePointer<Value>.allocate(capacity: 1)
-            unsafe p.initialize(to: value)
-            unsafe _storage = p
+            unsafe _storage = .some(value)
             _state.store(State.full, ordering: .releasing)
         }
 
         public init() {
             _state = Atomic(State.empty)
             unsafe _storage = nil
-        }
-
-        deinit {
-            let state = _state.load(ordering: .acquiring)
-            if state == State.full, let p = unsafe _storage {
-
-                unsafe p.deinitialize(count: 1)
-                unsafe p.deallocate()
-            }
-
         }
     }
 }
@@ -62,9 +51,7 @@ extension Ownership.Latch where Value: ~Copyable {
             }
         }
 
-        let p = UnsafeMutablePointer<Value>.allocate(capacity: 1)
-        unsafe p.initialize(to: value)
-        unsafe _storage = p
+        unsafe _storage = .some(value)
 
         _state.store(State.full, ordering: .releasing)
     }
@@ -83,14 +70,11 @@ extension Ownership.Latch where Value: ~Copyable {
             return nil
         }
 
-        guard let p = unsafe _storage else {
+        guard let value = unsafe _storage.take() else {
             preconditionFailure(
                 "Ownership.Latch: state-CAS succeeded but _storage was nil — protocol violation"
             )
         }
-        unsafe _storage = nil
-        let value = unsafe p.move()
-        unsafe p.deallocate()
         return value
     }
 }
