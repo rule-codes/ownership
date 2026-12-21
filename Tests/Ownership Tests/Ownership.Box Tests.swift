@@ -246,6 +246,7 @@ extension `Ownership.Box Tests` {
 }
 
 private final class Drains: Sendable {
+    // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
     let values = Mutex<[Int]>([])
 }
 

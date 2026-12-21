@@ -128,7 +128,7 @@ extension `Ownership.Latch Tests`.`Latches publish and transfer one stored value
 }
 
 private final class LatchDestructions: Sendable {
-    let count = Mutex(0)
+    let count = Atomic<Int>(0)
 }
 
 extension `Ownership.Latch Tests` {
@@ -178,14 +178,14 @@ extension `Ownership.Latch Tests` {
             let destructions = LatchDestructions()
             struct Payload: ~Copyable {
                 let destructions: LatchDestructions
-                deinit { destructions.count.withLock { $0 += 1 } }
+                deinit { destructions.count.add(1, ordering: .sequentiallyConsistent) }
             }
             do {
                 let latch = Ownership.Latch(Payload(destructions: destructions))
                 #expect(latch.hasValue)
-                #expect(destructions.count.withLock { $0 } == 0)
+                #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 0)
             }
-            #expect(destructions.count.withLock { $0 } == 1)
+            #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 1)
         }
 
         @Test
@@ -193,7 +193,7 @@ extension `Ownership.Latch Tests` {
             let destructions = LatchDestructions()
             struct Payload: ~Copyable {
                 let destructions: LatchDestructions
-                deinit { destructions.count.withLock { $0 += 1 } }
+                deinit { destructions.count.add(1, ordering: .sequentiallyConsistent) }
             }
             let latch = Ownership.Latch(Payload(destructions: destructions))
             do {
@@ -202,10 +202,10 @@ extension `Ownership.Latch Tests` {
                     return
                 }
                 #expect(!latch.hasValue)
-                #expect(destructions.count.withLock { $0 } == 0)
+                #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 0)
                 _ = consume payload
             }
-            #expect(destructions.count.withLock { $0 } == 1)
+            #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 1)
         }
 
         @Test(.timeLimit(.minutes(1)))

@@ -186,7 +186,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
 }
 
 private final class SlotDestructions: Sendable {
-    let count = Mutex(0)
+    let count = Atomic<Int>(0)
 }
 
 extension `Ownership.Slot Tests` {
@@ -211,14 +211,14 @@ extension `Ownership.Slot Tests` {
             let destructions = SlotDestructions()
             struct Payload: ~Copyable {
                 let destructions: SlotDestructions
-                deinit { destructions.count.withLock { $0 += 1 } }
+                deinit { destructions.count.add(1, ordering: .sequentiallyConsistent) }
             }
             do {
                 let slot = Ownership.Slot(Payload(destructions: destructions))
                 #expect(slot.isFull)
-                #expect(destructions.count.withLock { $0 } == 0)
+                #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 0)
             }
-            #expect(destructions.count.withLock { $0 } == 1)
+            #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 1)
         }
     }
 }
