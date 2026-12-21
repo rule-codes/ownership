@@ -4,6 +4,13 @@ Use this package when you decide who owns a value, who may look at or change it,
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ownership", branch: "main")`
+- `.product(name: "Ownership", package: "ownership")`
+
 ## Products
 
 - `Ownership` (library)
