@@ -1,6 +1,5 @@
 extension Ownership.Box where Value: ~Copyable {
 
-    /// How a box drains its value at the end and clones it when shared: the header of its storage.
     @usableFromInline
     internal struct Strategy {
 

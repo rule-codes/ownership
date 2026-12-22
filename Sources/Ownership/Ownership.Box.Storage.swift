@@ -1,11 +1,9 @@
 extension Ownership.Box where Value: ~Copyable {
 
-    /// The one heap object of a box: its strategy in the header and its value inline in the tail.
     @safe
     @usableFromInline
     internal final class Storage: ManagedBuffer<Strategy, Value> {
 
-        /// Makes the storage of `value` in one allocation.
         @usableFromInline
         internal static func make(
             _ value: consuming Value,
@@ -18,7 +16,6 @@ extension Ownership.Box where Value: ~Copyable {
             return storage
         }
 
-        /// The address of the value, stable while the storage lives.
         @usableFromInline
         internal var _payload: UnsafeMutablePointer<Value> {
             unsafe withUnsafeMutablePointerToElements { unsafe $0 }
