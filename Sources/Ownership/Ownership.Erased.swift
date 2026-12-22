@@ -6,7 +6,7 @@ extension Ownership {
 extension Ownership.Erased {
 
     @unsafe
-    public static func make<T>(
+    @inlinable public static func make<T>(
         _ value: T
     ) -> UnsafeMutableRawPointer {
         let headerSize = MemoryLayout<Header>.size

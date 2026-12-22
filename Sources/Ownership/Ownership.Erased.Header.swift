@@ -1,13 +1,13 @@
 extension Ownership.Erased {
 
     @safe
-    package struct Header {
+    @frozen @usableFromInline package struct Header {
 
-        let destroyPayload: (UnsafeMutableRawPointer, Int) -> Void
+        @usableFromInline let destroyPayload: (UnsafeMutableRawPointer, Int) -> Void
 
-        let payloadOffset: Int
+        @usableFromInline let payloadOffset: Int
 
-        package init(
+        @inlinable package init(
             payloadOffset: Int,
             destroyPayload: @escaping (UnsafeMutableRawPointer, Int) -> Void
         ) {
