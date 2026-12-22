@@ -1,6 +1,6 @@
 extension Ownership.Incoming where V: ~Copyable {
 
-    @frozen public struct Token: Sendable {
+    @frozen public struct Token {
         internal let _latch: Ownership.Latch<V>
 
         internal init(_ latch: Ownership.Latch<V>) {

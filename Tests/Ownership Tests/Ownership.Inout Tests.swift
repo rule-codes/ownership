@@ -195,3 +195,23 @@ extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and 
         #expect(source.n == 5)
     }
 }
+
+extension `Ownership.Inout Tests`.`Inout wrappers preserve source mutations and payload capabilities` {
+    @Test
+    func `an inout made from a typed or a raw address writes what stands there`() {
+        var source = 1
+        withUnsafeMutablePointer(to: &source) { pointer in
+            var owner = 0
+            do {
+                let typed = unsafe Ownership.Inout(unsafeAddress: pointer, mutating: &owner)
+                typed.value = 2
+            }
+            #expect(unsafe pointer.pointee == 2)
+            do {
+                let raw = unsafe Ownership.Inout<Int>(unsafeRawAddress: UnsafeMutableRawPointer(pointer), mutating: &owner)
+                raw.value += 3
+            }
+        }
+        #expect(source == 5)
+    }
+}

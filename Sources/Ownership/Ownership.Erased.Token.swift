@@ -1,7 +1,7 @@
 extension Ownership.Erased {
 
     @safe
-    @frozen public struct Token: Sendable {
+    @frozen public struct Token {
         internal let _latch: Ownership.Latch<Ownership.Erased.Payload>
 
         internal init(_ latch: Ownership.Latch<Ownership.Erased.Payload>) {

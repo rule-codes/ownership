@@ -9,14 +9,15 @@ extension Ownership {
         @usableFromInline
         let _owner: AnyObject?
 
+        @unsafe
         @inlinable
-        @_lifetime(borrow pointer)
-        package init(
-            _pointer pointer: UnsafeRawPointer,
-            _owner owner: AnyObject?
+        @_lifetime(borrow owner)
+        public init<Owner: ~Copyable & ~Escapable>(
+            unsafeRawAddress pointer: UnsafeRawPointer,
+            borrowing owner: borrowing Owner
         ) {
             unsafe self._pointer = pointer
-            self._owner = owner
+            self._owner = nil
         }
 
         public typealias `Protocol` = __OwnershipBorrowProtocol
@@ -64,20 +65,6 @@ extension Ownership.Borrow where Value: ~Copyable {
         borrowing owner: borrowing Owner
     ) {
         unsafe self._pointer = UnsafeRawPointer(pointer)
-        self._owner = nil
-    }
-}
-
-extension Ownership.Borrow where Value: ~Copyable & ~Escapable {
-
-    @unsafe
-    @inlinable
-    @_lifetime(borrow owner)
-    public init<Owner: ~Copyable & ~Escapable>(
-        unsafeRawAddress pointer: UnsafeRawPointer,
-        borrowing owner: borrowing Owner
-    ) {
-        unsafe self._pointer = pointer
         self._owner = nil
     }
 }

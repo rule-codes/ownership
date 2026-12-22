@@ -1,7 +1,7 @@
 extension Ownership.Erased {
 
     @safe
-    @frozen public struct Incoming: ~Copyable, Sendable {
+    @frozen public struct Incoming: ~Copyable {
         @usableFromInline internal let _latch: Ownership.Latch<Payload>
 
         @inlinable public init() {

@@ -165,6 +165,9 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         #expect(!copied)
         unsafe a.unguarded.append(3)
         #expect(a.value == [1, 2, 3])
+        let shared = a
+        let count = unsafe shared.unguarded.count
+        #expect(count == 3)
     }
 }
 

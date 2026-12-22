@@ -118,3 +118,31 @@ extension `Ownership.Borrow Tests`.`Borrow wrappers preserve access to borrowed 
         #expect(readInner(source) == 17)
     }
 }
+
+extension `Ownership.Borrow Tests`.`Borrow wrappers preserve access to borrowed values` {
+    @Test(.timeLimit(.minutes(1)))
+    func `a value that cannot be copied is borrowed where it is`() {
+        struct Resource: ~Copyable {
+            var id: Int
+        }
+        func read(_ resource: borrowing Resource) -> Int {
+            let ref = Ownership.Borrow(borrowing: resource)
+            return ref.value.id
+        }
+        let resource = Resource(id: 11)
+        #expect(read(resource) == 11)
+    }
+
+    @Test
+    func `a borrow made from a typed or a raw address reads what stands there`() {
+        var source = 23
+        withUnsafeMutablePointer(to: &source) { pointer in
+            let owner = 0
+            let typed = unsafe Ownership.Borrow(unsafeAddress: UnsafePointer(pointer), borrowing: owner)
+            #expect(typed.value == 23)
+            let raw = unsafe Ownership.Borrow<Int>(unsafeRawAddress: UnsafeRawPointer(pointer), borrowing: owner)
+            unsafe pointer.pointee = 29
+            #expect(raw.value == 29)
+        }
+    }
+}
