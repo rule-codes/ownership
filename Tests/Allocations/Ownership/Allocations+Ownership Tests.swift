@@ -3,17 +3,16 @@
     import Ownership
     import Testing
 
-    /// A class instance for the calls that take one.
     private final class Probe {}
 
-    /// A value that cannot be copied, for the overloads of noncopyable values.
+    @inline(never) @_lifetime(borrow single)
+    private func borrow(_ single: borrowing Single) -> Ownership.Borrow<Single> { Ownership.Borrow<Single>(borrowing: single) }
+
     private struct Single: ~Copyable {
         var number: Int
     }
 
     extension Allocations {
-        // A counted body runs twice: once to warm up, once counted. A call that uses up its value takes
-        // a fresh one from a pool made before the count, so the count holds the call alone.
 
         @Test
         func `Each box holds its value in one heap storage`() {
@@ -157,7 +156,6 @@
                 )
                 Benchmark.consume(borrow.value)
             }
-            // The overload for a copyable value copies it into one owned heap buffer.
             let number = 1
             Self.record("Ownership.Borrow.init(borrowing: Value)", expected: 1) {
                 let borrow = Ownership.Borrow(borrowing: number)
@@ -165,7 +163,7 @@
             }
             let single = Single(number: 1)
             Self.record("Ownership.Borrow.init(borrowing: Value)", expected: 0) {
-                let borrow = Ownership.Borrow<Single>(borrowing: single)
+                let borrow = borrow(single)
                 Benchmark.consume(borrow.value.number)
             }
         }
@@ -253,7 +251,6 @@
                 Benchmark.consume(unsafe pointer.raw == raw)
             }
             let tokens = (0..<4).map { _ in Ownership.Erased.Incoming().token }
-            // Each payload is kept as its address, so the call takes a pointer that no other value holds.
             let payloads = (0..<4).map { _ in Int(bitPattern: unsafe Ownership.Erased.make(1)) }
             var stored = 0
             Self.record("Ownership.Erased.Token.store(_:)", expected: 1) {
