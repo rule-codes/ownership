@@ -84,3 +84,19 @@ extension Ownership.Box where Value: Copyable {
 
 // SAFETY: Box is copy-on-write: every write goes through `unshare()` first, so a storage that two threads share is only read, and the value it holds is Sendable.
 extension Ownership.Box: @unchecked Swift::Sendable where Value: Swift::Sendable & ~Copyable {}
+
+extension Ownership.Box: Swift::Equatable where Value: Swift::Equatable {
+
+    @inlinable
+    public static func == (lhs: Self, rhs: Self) -> Swift::Bool {
+        lhs.value == rhs.value
+    }
+}
+
+extension Ownership.Box: Swift::Hashable where Value: Swift::Hashable {
+
+    @inlinable
+    public func hash(into hasher: inout Swift::Hasher) {
+        hasher.combine(value)
+    }
+}

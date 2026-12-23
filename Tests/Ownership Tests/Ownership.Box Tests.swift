@@ -303,3 +303,23 @@ extension `Ownership.Box Tests` {
         }
     }
 }
+
+extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics through shared storage`.`Ownership box construction mutation and cloning preserve stored values` {
+    @Test
+    func `boxes of equal values are equal and hash alike, shared storage or not`() {
+        let first = Ownership.Box(7)
+        let second = Ownership.Box(7)
+        #expect(first.identity != second.identity)
+        #expect(first == second)
+        #expect(first != Ownership.Box(8))
+        #expect(Set([first, second, Ownership.Box(8)]).count == 2)
+    }
+
+    @Test
+    func `equality follows the value and not the identity of the storage`() {
+        let box = Ownership.Box(Double.nan)
+        let copy = box
+        #expect(box.identity == copy.identity)
+        #expect(box != copy)
+    }
+}
