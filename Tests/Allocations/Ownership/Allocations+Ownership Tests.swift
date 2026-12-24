@@ -60,6 +60,17 @@
                 next += 1
                 Benchmark.consume(taken.consume())
             }
+            Self.record("Ownership.Unique.address", expected: 0) {
+                Benchmark.consume(unsafe unique.address.pointee)
+            }
+            let leaked = (0..<4).map { _ in Ownership.Slot(Ownership.Unique(1)) }
+            var index = 0
+            Self.record("Ownership.Unique.leak()", expected: 0) {
+                let address = unsafe leaked[index].take()!.leak()
+                index += 1
+                unsafe Benchmark.consume(address.pointee)
+                unsafe address.deallocate()
+            }
         }
 
         @Test

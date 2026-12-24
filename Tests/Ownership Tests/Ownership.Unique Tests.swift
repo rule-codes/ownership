@@ -230,3 +230,33 @@ extension `Ownership.Unique Tests`.`Unique owners preserve exclusive values thro
         }
     }
 }
+
+extension `Ownership.Unique Tests`.`Unique owners preserve exclusive values through access and consumption` {
+    @Suite struct `The address of a unique value is stable and can outlive the cell` {}
+}
+
+extension `Ownership.Unique Tests`.`Unique owners preserve exclusive values through access and consumption`.`The address of a unique value is stable and can outlive the cell` {
+    @Test
+    func `address stays the same when the cell moves`() {
+        let unique = Ownership.Unique<Int>(5)
+        let before = unsafe unique.address
+        let moved = unique
+        let after = unsafe moved.address
+        #expect(unsafe before == after)
+    }
+
+    @Test
+    func `leak gives up the allocation with the value still initialized`() {
+        final class Witness {
+            let destroyed: () -> Void
+            init(_ destroyed: @escaping () -> Void) { self.destroyed = destroyed }
+            deinit { destroyed() }
+        }
+        var destroyed = 0
+        let address = unsafe Ownership.Unique(Witness { destroyed += 1 }).leak()
+        #expect(destroyed == 0)
+        unsafe address.deinitialize(count: 1)
+        unsafe address.deallocate()
+        #expect(destroyed == 1)
+    }
+}

@@ -63,3 +63,19 @@ extension Ownership.Unique where Value: ~Copyable {
 
 // SAFETY: Unique is noncopyable and owns its pointer alone, so the pointer moves with its single owner and the value it holds is Sendable.
 extension Ownership.Unique: @unchecked Swift::Sendable where Value: ~Copyable & Swift::Sendable {}
+
+extension Ownership.Unique where Value: ~Copyable {
+    @unsafe
+    @inlinable
+    public var address: UnsafeMutablePointer<Value> {
+        unsafe _storage
+    }
+
+    @unsafe
+    @inlinable
+    public consuming func leak() -> UnsafeMutablePointer<Value> {
+        let address = unsafe _storage
+        discard self
+        return unsafe address
+    }
+}
