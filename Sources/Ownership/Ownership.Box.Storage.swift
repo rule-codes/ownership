@@ -14,7 +14,7 @@ extension Ownership.Box where Value: ~Copyable {
 
 extension Ownership.Box.Storage where Value: ~Copyable {
 
-    @usableFromInline
+    @inlinable
     internal static func make(
         _ value: consuming Value,
         drain: @escaping @Sendable (inout Value) -> Void,
@@ -28,20 +28,20 @@ extension Ownership.Box.Storage where Value: ~Copyable {
         return storage
     }
 
-    @usableFromInline
+    @inlinable
     internal var _payload: UnsafeMutablePointer<Value> {
         unsafe withUnsafeMutablePointerToElements { unsafe $0 }
     }
 
-    @usableFromInline
+    @inlinable
     internal var value: Value {
         unsafeAddress { unsafe UnsafePointer(_payload) }
         unsafeMutableAddress { unsafe _payload }
     }
 
-    @usableFromInline
+    @inlinable
     internal var _drain: @Sendable (inout Value) -> Void { header.drain }
 
-    @usableFromInline
+    @inlinable
     internal var _clone: (@Sendable (borrowing Value) -> Value)? { header.clone }
 }

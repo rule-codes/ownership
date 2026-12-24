@@ -15,7 +15,7 @@ extension Ownership {
             self.storage = Storage.make(value, drain: drain, clone: clone)
         }
 
-        @usableFromInline
+        @inlinable
         internal init(storage: consuming Storage) {
             self.storage = storage
         }
@@ -41,12 +41,18 @@ extension Ownership.Box where Value: ~Copyable {
     @discardableResult
     public mutating func unshare() -> Bool {
         guard !isKnownUniquelyReferenced(&storage) else { return false }
+        _separate()
+        return true
+    }
+
+    @inlinable
+    @inline(never)
+    internal mutating func _separate() {
         guard let clone = storage._clone else {
 
             preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
         }
         storage = Storage.make(clone(storage.value), drain: storage._drain, clone: storage._clone)
-        return true
     }
 }
 

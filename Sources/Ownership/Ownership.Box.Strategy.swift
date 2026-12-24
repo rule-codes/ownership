@@ -1,5 +1,6 @@
 extension Ownership.Box where Value: ~Copyable {
 
+    @frozen
     @usableFromInline
     internal struct Strategy {
 
@@ -9,7 +10,7 @@ extension Ownership.Box where Value: ~Copyable {
         @usableFromInline
         internal let clone: (@Sendable (borrowing Value) -> Value)?
 
-        @usableFromInline
+        @inlinable
         internal init(
             drain: @escaping @Sendable (inout Value) -> Void,
             clone: (@Sendable (borrowing Value) -> Value)?
