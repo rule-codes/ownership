@@ -7,12 +7,15 @@ extension Ownership {
         internal var storage: Storage
 
         @inlinable
-        public init(
-            _ value: consuming Value,
-            drain: @escaping @Sendable (inout Value) -> Void,
-            clone: (@Sendable (borrowing Value) -> Value)? = nil
-        ) {
-            self.storage = Storage.make(value, drain: drain, clone: clone)
+        public init<Strategy: Ownership.Drain>(_ value: consuming Value, strategy: Strategy.Type)
+        where Strategy.Value == Value, Strategy.Value: ~Copyable {
+            self.storage = Draining<Strategy>.make(value)
+        }
+
+        @inlinable
+        public init<Strategy: Ownership.Clone>(_ value: consuming Value, strategy: Strategy.Type)
+        where Strategy.Value == Value, Strategy.Value: ~Copyable {
+            self.storage = Cloning<Strategy>.makeCloning(value)
         }
 
         @inlinable
@@ -26,7 +29,7 @@ extension Ownership.Box where Value: Copyable {
 
     @inlinable
     public init(_ value: consuming Value) {
-        self.init(value, drain: { _ in }, clone: { $0 })
+        self.init(value, strategy: Copy.self)
     }
 }
 
@@ -48,11 +51,7 @@ extension Ownership.Box where Value: ~Copyable {
     @inlinable
     @inline(never)
     internal mutating func _separate() {
-        guard let clone = storage._clone else {
-
-            preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
-        }
-        storage = Storage.make(clone(storage.value), drain: storage._drain, clone: storage._clone)
+        storage = storage._separated()
     }
 }
 
@@ -84,7 +83,7 @@ extension Ownership.Box where Value: Copyable {
 
     @inlinable
     public borrowing func clone() -> Ownership.Box<Value> {
-        Ownership.Box(storage: Storage.make(storage.value, drain: storage._drain, clone: storage._clone))
+        Ownership.Box(storage: storage._sibling(storage.value))
     }
 }
 

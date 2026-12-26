@@ -8,6 +8,32 @@
     @inline(never) @_lifetime(borrow single)
     private func borrow(_ single: borrowing Single) -> Ownership.Borrow<Single> { Ownership.Borrow<Single>(borrowing: single) }
 
+    private protocol Making {
+        func drained()
+        func cloned()
+    }
+
+    private enum Keep<Value>: Ownership.Clone {
+        static func drain(_ value: inout Value) {}
+        static func clone(_ value: borrowing Value) -> Value { copy value }
+    }
+
+    private enum Drop<Value>: Ownership.Drain {
+        static func drain(_ value: inout Value) {}
+    }
+
+    private struct Maker<Value>: Making {
+        let value: Value
+
+        func drained() {
+            Benchmark.consume(Ownership.Box(value, strategy: Drop<Value>.self).identity)
+        }
+
+        func cloned() {
+            Benchmark.consume(Ownership.Box(value, strategy: Keep<Value>.self).identity)
+        }
+    }
+
     private struct Single: ~Copyable {
         var number: Int
     }
@@ -19,8 +45,12 @@
             Self.record("Ownership.Box.init(_:)", expected: 1) {
                 Benchmark.consume(Ownership.Box(1).value)
             }
-            Self.record("Ownership.Box.init(_:drain:clone:)", expected: 1) {
-                Benchmark.consume(Ownership.Box(1, drain: { _ in }, clone: { $0 }).value)
+            let maker: any Making = Maker(value: 1)
+            Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
+                maker.drained()
+            }
+            Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
+                maker.cloned()
             }
             let box = Ownership.Box(1)
             Self.record("Ownership.Box.clone()", expected: 1) {

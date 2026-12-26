@@ -2,10 +2,23 @@ extension Ownership.Box where Value: ~Copyable {
 
     @safe
     @usableFromInline
-    internal final class Storage: ManagedBuffer<Strategy, Value> {
+    internal class Storage: ManagedBuffer<Void, Value> {
+
+        @usableFromInline
+        internal func _drain() {}
+
+        @usableFromInline
+        internal func _sibling(_ value: consuming Value) -> Storage {
+            preconditionFailure("every storage is a Draining or a Cloning")
+        }
+
+        @usableFromInline
+        internal func _separated() -> Storage {
+            preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
+        }
 
         deinit {
-            _drain(&value)
+            _drain()
             unsafe _payload.deinitialize(count: 1)
             _fixLifetime(self)
         }
@@ -15,33 +28,23 @@ extension Ownership.Box where Value: ~Copyable {
 extension Ownership.Box.Storage where Value: ~Copyable {
 
     @inlinable
-    internal static func make(
-        _ value: consuming Value,
-        drain: @escaping @Sendable (inout Value) -> Void,
-        clone: (@Sendable (borrowing Value) -> Value)? = nil
+    internal static func adopt(
+        _ buffer: ManagedBuffer<Void, Value>,
+        _ value: consuming Value
     ) -> Ownership.Box<Value>.Storage {
-        let buffer = Self.create(minimumCapacity: 1) { _ in
-            Ownership.Box<Value>.Strategy(drain: drain, clone: clone)
-        }
         let storage = unsafe unsafeDowncast(buffer, to: Ownership.Box<Value>.Storage.self)
         unsafe storage._payload.initialize(to: value)
         return storage
     }
 
     @inlinable
-    internal var _payload: UnsafeMutablePointer<Value> {
+    internal final var _payload: UnsafeMutablePointer<Value> {
         unsafe withUnsafeMutablePointerToElements { unsafe $0 }
     }
 
     @inlinable
-    internal var value: Value {
+    internal final var value: Value {
         unsafeAddress { unsafe UnsafePointer(_payload) }
         unsafeMutableAddress { unsafe _payload }
     }
-
-    @inlinable
-    internal var _drain: @Sendable (inout Value) -> Void { header.drain }
-
-    @inlinable
-    internal var _clone: (@Sendable (borrowing Value) -> Value)? { header.clone }
 }

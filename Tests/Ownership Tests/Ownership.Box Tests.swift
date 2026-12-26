@@ -141,16 +141,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
 
     @Test
     func `explicit clone witness drives copy-on-write through the gate`() {
-        final class Cell {
-            var n: Int
-            init(_ n: Int) { self.n = n }
-        }
-
-        let a = Ownership.Box<Cell>(
-            Cell(1),
-            drain: { _ in },
-            clone: { Cell($0.n) }
-        )
+        let a = Ownership.Box<Cell>(Cell(1), strategy: Cell.Strategy.self)
         var b = a
         b.unshare()
         b.value.n = 99
@@ -187,7 +178,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         let recorder = Recorder()
         do {
 
-            var box = Ownership.Box<Token>(Token(recorder), drain: { _ in }, clone: nil)
+            var box = Ownership.Box<Token>(Token(recorder), strategy: Keep<Token>.self)
             let unique = box.isUnique
             #expect(unique)
             #expect(recorder.destroyed == 0)
@@ -200,7 +191,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         let recorder = Recorder()
         let token = Token(recorder)
         do {
-            let box = Ownership.Box<Token>(token, drain: { _ in }, clone: nil)
+            let box = Ownership.Box<Token>(token, strategy: Keep<Token>.self)
             _ = box
             #expect(recorder.destroyed == 0)
         }
@@ -211,7 +202,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
     func `copying the cell shares the ~Copyable payload by reference, torn down once`() {
         let recorder = Recorder()
         do {
-            var a = Ownership.Box<Token>(Token(recorder), drain: { _ in }, clone: nil)
+            var a = Ownership.Box<Token>(Token(recorder), strategy: Keep<Token>.self)
             let identityA = a.identity
             let b = a
             let sharedA = a.isUnique
@@ -248,6 +239,36 @@ extension `Ownership.Box Tests` {
     }
 }
 
+private enum Keep<Value: ~Copyable> {}
+
+extension Keep: Ownership.Drain where Value: ~Copyable {
+    static func drain(_ value: inout Value) {}
+}
+
+private final class Cell {
+    var n: Int
+    init(_ n: Int) { self.n = n }
+
+    enum Strategy: Ownership.Clone {
+        static func drain(_ value: inout Cell) {}
+        static func clone(_ value: borrowing Cell) -> Cell { Cell(value.n) }
+    }
+}
+
+private struct Recorded {
+    var number: Int
+    let drains: Drains
+
+    enum Strategy: Ownership.Clone {
+        static func drain(_ value: inout Recorded) {
+            let number = value.number
+            value.drains.values.withLock { $0.append(number) }
+        }
+
+        static func clone(_ value: borrowing Recorded) -> Recorded { copy value }
+    }
+}
+
 private final class Drains: Sendable {
     // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
     let values = Mutex<[Int]>([])
@@ -276,7 +297,7 @@ extension `Ownership.Box Tests` {
         @Test(.timeLimit(.minutes(1)))
         func `mutating a shared box without a clone traps`() async {
             await #expect(processExitsWith: .failure) {
-                var a = Ownership.Box<Int>(1, drain: { _ in }, clone: nil)
+                var a = Ownership.Box<Int>(1, strategy: Keep<Int>.self)
                 let b = a
                 a.value = 2
                 #expect(b.value == 1)
@@ -287,17 +308,13 @@ extension `Ownership.Box Tests` {
         func `drain runs once per storage, on its value, when the last copy is dropped`() {
             let drains = Drains()
             do {
-                let a = Ownership.Box<Int>(
-                    1,
-                    drain: { value in drains.values.withLock { $0.append(value) } },
-                    clone: { $0 }
-                )
+                let a = Ownership.Box<Recorded>(Recorded(number: 1, drains: drains), strategy: Recorded.Strategy.self)
                 var b = a
                 var c = a
-                b.value = 2
-                c.value = 3
+                b.value.number = 2
+                c.value.number = 3
                 #expect(drains.values.withLock { $0 }.isEmpty)
-                #expect(a.value == 1)
+                #expect(a.value.number == 1)
             }
             #expect(drains.values.withLock { $0 }.sorted() == [1, 2, 3])
         }
