@@ -1,14 +1,16 @@
 extension Ownership.Box where Value: Copyable {
 
     @usableFromInline
-    internal enum Copy: Ownership.Clone {
+    internal enum Copy: Ownership.Clone {}
+}
 
-        @usableFromInline
-        internal static func drain(_ value: inout Value) {}
+extension Ownership.Box.Copy where Value: Copyable {
 
-        @usableFromInline
-        internal static func clone(_ value: borrowing Value) -> Value {
-            copy value
-        }
+    @inlinable
+    internal static func drain(_ value: inout Value) {}
+
+    @inlinable
+    internal static func clone(_ value: borrowing Value) -> Value {
+        copy value
     }
 }

@@ -2,24 +2,11 @@ extension Ownership.Box where Value: ~Copyable {
 
     @safe
     @usableFromInline
-    internal class Storage: ManagedBuffer<Void, Value> {
+    internal final class Storage: ManagedBuffer<Witness, Value> {
 
-        @usableFromInline
-        internal func _drain() {}
-
-        @usableFromInline
-        internal func _sibling(_ value: consuming Value) -> Storage {
-            preconditionFailure("every storage is a Draining or a Cloning")
-        }
-
-        @usableFromInline
-        internal func _separated() -> Storage {
-            preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
-        }
-
+        @inlinable
         deinit {
-            _drain()
-            unsafe _payload.deinitialize(count: 1)
+            unsafe header.run(_payload, nil)
             _fixLifetime(self)
         }
     }
@@ -28,12 +15,30 @@ extension Ownership.Box where Value: ~Copyable {
 extension Ownership.Box.Storage where Value: ~Copyable {
 
     @inlinable
-    internal static func adopt(
-        _ buffer: ManagedBuffer<Void, Value>,
-        _ value: consuming Value
+    internal static func uninitialized(_ witness: Ownership.Box<Value>.Witness) -> Ownership.Box<Value>.Storage {
+        let buffer = Ownership.Box<Value>.Storage.create(minimumCapacity: 1) { _ in witness }
+        return unsafe unsafeDowncast(buffer, to: Ownership.Box<Value>.Storage.self)
+    }
+
+    @inlinable
+    internal static func make(
+        _ value: consuming Value,
+        _ witness: Ownership.Box<Value>.Witness
     ) -> Ownership.Box<Value>.Storage {
-        let storage = unsafe unsafeDowncast(buffer, to: Ownership.Box<Value>.Storage.self)
+        let storage = uninitialized(witness)
         unsafe storage._payload.initialize(to: value)
+        return storage
+    }
+
+    @inlinable
+    internal final func _sibling(_ value: consuming Value) -> Ownership.Box<Value>.Storage {
+        Self.make(value, header)
+    }
+
+    @inlinable
+    internal final func _separated() -> Ownership.Box<Value>.Storage {
+        let storage = Self.uninitialized(header)
+        unsafe header.run(_payload, storage._payload)
         return storage
     }
 

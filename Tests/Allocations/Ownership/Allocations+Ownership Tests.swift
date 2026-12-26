@@ -45,11 +45,17 @@
             Self.record("Ownership.Box.init(_:)", expected: 1) {
                 Benchmark.consume(Ownership.Box(1).value)
             }
-            let maker: any Making = Maker(value: 1)
             Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
-                maker.drained()
+                Benchmark.consume(Ownership.Box(1, strategy: Drop<Int>.self).identity)
             }
             Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
+                Benchmark.consume(Ownership.Box(1, strategy: Keep<Int>.self).identity)
+            }
+            let maker: any Making = Maker(value: 1)
+            Self.record("Ownership.Box.init(_:strategy:)", expected: 2) {
+                maker.drained()
+            }
+            Self.record("Ownership.Box.init(_:strategy:)", expected: 2) {
                 maker.cloned()
             }
             let box = Ownership.Box(1)

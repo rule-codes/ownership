@@ -198,6 +198,33 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         #expect(recorder.destroyed == 1)
     }
 
+    struct Numbered: ~Copyable {
+        var number: Int
+        let recorder: Recorder
+        deinit { recorder.destroyed += 1 }
+
+        enum Strategy: Ownership.Clone {
+            static func drain(_ value: inout Numbered) {}
+            static func clone(_ value: borrowing Numbered) -> Numbered {
+                Numbered(number: value.number, recorder: value.recorder)
+            }
+        }
+    }
+
+    @Test
+    func `copy-on-write of a ~Copyable payload clones it and destroys each payload once`() {
+        let recorder = Recorder()
+        do {
+            let a = Ownership.Box<Numbered>(Numbered(number: 1, recorder: recorder), strategy: Numbered.Strategy.self)
+            var b = a
+            b.value.number = 2
+            #expect(a.value.number == 1)
+            #expect(b.value.number == 2)
+            #expect(recorder.destroyed == 0)
+        }
+        #expect(recorder.destroyed == 2)
+    }
+
     @Test
     func `copying the cell shares the ~Copyable payload by reference, torn down once`() {
         let recorder = Recorder()

@@ -9,13 +9,32 @@ extension Ownership {
         @inlinable
         public init<Strategy: Ownership.Drain>(_ value: consuming Value, strategy: Strategy.Type)
         where Strategy.Value == Value, Strategy.Value: ~Copyable {
-            self.storage = Draining<Strategy>.make(value)
+            self.storage = unsafe Storage.make(
+                value,
+                Witness { source, destination in
+                    guard unsafe destination == nil else {
+                        preconditionFailure("Ownership.Box backing is shared but carries no clone strategy")
+                    }
+                    unsafe Strategy.drain(&source.pointee)
+                    unsafe source.deinitialize(count: 1)
+                }
+            )
         }
 
         @inlinable
         public init<Strategy: Ownership.Clone>(_ value: consuming Value, strategy: Strategy.Type)
         where Strategy.Value == Value, Strategy.Value: ~Copyable {
-            self.storage = Cloning<Strategy>.makeCloning(value)
+            self.storage = unsafe Storage.make(
+                value,
+                Witness { source, destination in
+                    if let destination = unsafe destination {
+                        unsafe destination.initialize(to: Strategy.clone(source.pointee))
+                    } else {
+                        unsafe Strategy.drain(&source.pointee)
+                        unsafe source.deinitialize(count: 1)
+                    }
+                }
+            )
         }
 
         @inlinable
