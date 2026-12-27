@@ -57,7 +57,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
     @Test
     func `token.store(_) then consume() round-trips`() {
         let incoming = Ownership.Incoming<Int>()
-        incoming.token.store(77)
+        #expect(incoming.token.store(77) == nil)
         #expect(incoming.consume() == 77)
     }
 
@@ -66,7 +66,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         let incoming = Ownership.Incoming<Int>()
         let token = incoming.token
         let _: () -> Void = { _ = token }
-        token.store(99)
+        #expect(token.store(99) == nil)
         #expect(incoming.consume() == 99)
     }
 
@@ -127,7 +127,8 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         }
         let incoming = Ownership.Incoming<Service>()
         let token = incoming.token
-        token.store(Service(42))
+        let refused = token.store(Service(42))
+        #expect(refused === nil)
         let received = incoming.consume()
         #expect(received?.id == 42)
     }
@@ -149,7 +150,8 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         let markerID = ObjectIdentifier(marker)
         let incoming = Ownership.Incoming<Marker>()
 
-        incoming.token.store(marker)
+        let refused = incoming.token.store(marker)
+        #expect(refused === nil)
         let received = incoming.consume()
         #expect(received.map(ObjectIdentifier.init) == markerID)
     }
@@ -164,7 +166,7 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         let requestToken = request.token()
         let replyToken = reply.token
         let received = requestToken.take()
-        replyToken.store(received * 2)
+        #expect(replyToken.store((received ?? 0) * 2) == nil)
 
         #expect(reply.consume() == 84)
     }
@@ -180,7 +182,8 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
         let expected = Service(1)
         let expectedID = ObjectIdentifier(expected)
 
-        producerToken.store(expected)
+        let refused = producerToken.store(expected)
+        #expect(refused === nil)
         let got = incoming.consume()
         #expect(got.map(ObjectIdentifier.init) == expectedID)
     }
@@ -189,35 +192,29 @@ extension `Ownership.Transfer Tests`.`Transfer wrappers preserve payloads refere
 extension `Ownership.Transfer Tests` {
     @Suite
     struct `Tokens hand a value over once` {
-        @Test(.timeLimit(.minutes(1)))
-        func `a second take through any copy of an outgoing token traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let token = Ownership.Outgoing<Int>(1).token()
-                let copy = token
-                _ = token.take()
-                _ = copy.take()
-            }
+        @Test
+        func `a second take through any copy of an outgoing token gives nothing`() {
+            let token = Ownership.Outgoing<Int>(1).token()
+            let copy = token
+            #expect(token.take() == 1)
+            #expect(copy.take() == nil)
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a second store through an incoming token traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let incoming = Ownership.Incoming<Int>()
-                incoming.token.store(1)
-                incoming.token.store(2)
-                _ = incoming.consume()
-            }
+        @Test
+        func `a second store through an incoming token gives the value back`() {
+            let incoming = Ownership.Incoming<Int>()
+            #expect(incoming.token.store(1) == nil)
+            #expect(incoming.token.store(2) == 2)
+            #expect(incoming.consume() == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a store after the receiver consumed the value traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let incoming = Ownership.Incoming<Int>()
-                let token = incoming.token
-                token.store(1)
-                _ = incoming.consume()
-                token.store(2)
-            }
+        @Test
+        func `a store after the receiver consumed the value gives it back`() {
+            let incoming = Ownership.Incoming<Int>()
+            let token = incoming.token
+            #expect(token.store(1) == nil)
+            #expect(incoming.consume() == 1)
+            #expect(token.store(2) == 2)
         }
 
         @Test

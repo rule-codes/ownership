@@ -11,12 +11,7 @@ extension Ownership.Outgoing where V: ~Copyable {
 
 extension Ownership.Outgoing.Token where V: ~Copyable {
 
-    public func take() -> sending V {
-        guard let value = _latch.take() else {
-            preconditionFailure(
-                "Ownership.Outgoing.Token.take(): called twice or on a latch that was never filled"
-            )
-        }
-        return value
+    public func take() -> sending V? {
+        _latch.take()
     }
 }

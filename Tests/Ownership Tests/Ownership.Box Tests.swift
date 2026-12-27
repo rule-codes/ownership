@@ -178,7 +178,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         let recorder = Recorder()
         do {
 
-            var box = Ownership.Box<Token>(Token(recorder), strategy: Keep<Token>.self)
+            var box = Ownership.Box<Token>(unchecked: Token(recorder), strategy: Keep<Token>.self)
             let unique = box.isUnique
             #expect(unique)
             #expect(recorder.destroyed == 0)
@@ -191,7 +191,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         let recorder = Recorder()
         let token = Token(recorder)
         do {
-            let box = Ownership.Box<Token>(token, strategy: Keep<Token>.self)
+            let box = Ownership.Box<Token>(unchecked: token, strategy: Keep<Token>.self)
             _ = box
             #expect(recorder.destroyed == 0)
         }
@@ -229,7 +229,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
     func `copying the cell shares the ~Copyable payload by reference, torn down once`() {
         let recorder = Recorder()
         do {
-            var a = Ownership.Box<Token>(Token(recorder), strategy: Keep<Token>.self)
+            var a = Ownership.Box<Token>(unchecked: Token(recorder), strategy: Keep<Token>.self)
             let identityA = a.identity
             let b = a
             let sharedA = a.isUnique
@@ -324,7 +324,7 @@ extension `Ownership.Box Tests` {
         @Test(.timeLimit(.minutes(1)))
         func `mutating a shared box without a clone traps`() async {
             await #expect(processExitsWith: .failure) {
-                var a = Ownership.Box<Int>(1, strategy: Keep<Int>.self)
+                var a = Ownership.Box<Int>(unchecked: 1, strategy: Keep<Int>.self)
                 let b = a
                 a.value = 2
                 #expect(b.value == 1)

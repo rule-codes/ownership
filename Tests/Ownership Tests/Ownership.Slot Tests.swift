@@ -71,11 +71,11 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
     }
 
     @Test
-    func `move.in(_) then move.out round-trips`() {
+    func `the unchecked store and take round-trip a value`() {
         let slot = Ownership.Slot<Int>()
-        slot.move.in(99)
+        slot.store(__unchecked: 99)
         #expect(slot.isFull)
-        let taken = slot.move.out
+        let taken = slot.take(__unchecked: ())
         #expect(taken == 99)
         #expect(slot.isEmpty)
     }
@@ -98,7 +98,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
             var b: Int
         }
         let slot = Ownership.Slot<Pair>()
-        slot.move.in(Pair(a: 1, b: 2))
+        slot.store(__unchecked: Pair(a: 1, b: 2))
         #expect(slot.take() == Pair(a: 1, b: 2))
     }
 
@@ -110,7 +110,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
             init(_ id: Int) { self.id = id }
         }
         let slot = Ownership.Slot<Box>()
-        slot.move.in(Box(7))
+        slot.store(__unchecked: Box(7))
         let taken = slot.take()
         #expect(taken?.id == 7)
     }
@@ -120,8 +120,8 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
         let slot = Ownership.Slot<Int>()
         var total = 0
         for i in (1...100) {
-            slot.move.in(i)
-            total += slot.move.out
+            slot.store(__unchecked: i)
+            total += slot.take(__unchecked: ())
         }
         #expect(total == 100 * 101 / 2)
     }
@@ -134,7 +134,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
         let full = slot.isFull
         #expect(empty)
         #expect(!full)
-        slot.move.in(Handle(fd: 11))
+        slot.store(__unchecked: Handle(fd: 11))
         let emptyAfterStore = slot.isEmpty
         let fullAfterStore = slot.isFull
         #expect(!emptyAfterStore)
@@ -193,16 +193,18 @@ extension `Ownership.Slot Tests` {
     @Suite
     struct `Unchecked slot access traps where checked access hands back` {
         @Test(.timeLimit(.minutes(1)))
-        func `move.in into a full slot traps`() async {
+        func `the unchecked store into a full slot traps`() async {
             await #expect(processExitsWith: .failure) {
-                Ownership.Slot(1).move.in(2)
+                let slot = Ownership.Slot(1)
+                slot.store(__unchecked: 2)
             }
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `move.out of an empty slot traps`() async {
+        func `the unchecked take of an empty slot traps`() async {
             await #expect(processExitsWith: .failure) {
-                _ = Ownership.Slot<Int>().move.out
+                let slot = Ownership.Slot<Int>()
+                _ = slot.take(__unchecked: ())
             }
         }
 

@@ -7,7 +7,6 @@ extension Ownership.Box where Value: ~Copyable {
         @inlinable
         deinit {
             unsafe header.run(_payload, nil)
-            _fixLifetime(self)
         }
     }
 }

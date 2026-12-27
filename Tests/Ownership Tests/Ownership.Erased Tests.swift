@@ -52,7 +52,8 @@ extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and
         let incoming = Ownership.Erased.Incoming()
         let token = incoming.token
         let raw = unsafe Ownership.Erased.make(Payload(a: 1, b: 2))
-        unsafe token.store(raw)
+        let refused = unsafe token.store(raw)
+        #expect(unsafe refused == nil)
         let payload: Payload? = unsafe incoming.consume(Payload.self)
         #expect(payload == Payload(a: 1, b: 2))
     }
@@ -73,7 +74,8 @@ extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and
             probe = sentinel
             let incoming = Ownership.Erased.Incoming()
             let raw = unsafe Ownership.Erased.make(sentinel)
-            unsafe incoming.token.store(raw)
+            let refused = unsafe incoming.token.store(raw)
+            #expect(unsafe refused == nil)
             _ = consume incoming
         }
 
@@ -89,10 +91,30 @@ extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and
             probe = sentinel
             let token = Ownership.Erased.Incoming().token
             let raw = unsafe Ownership.Erased.make(sentinel)
-            unsafe token.store(raw)
+            let refused = unsafe token.store(raw)
+            #expect(unsafe refused == nil)
         }
 
         #expect(probe == nil)
+    }
+
+    @Test
+    func `a second store gives the erased payload back undestroyed and keeps the first`() {
+        let incoming = Ownership.Erased.Incoming()
+        let first = unsafe Ownership.Erased.make(1)
+        let second = unsafe Ownership.Erased.make(2)
+        let address = UInt(bitPattern: second)
+        let kept = unsafe incoming.token.store(first)
+        #expect(unsafe kept == nil)
+        guard let returned = unsafe incoming.token.store(second) else {
+            Issue.record("Expected the second payload back")
+            return
+        }
+        #expect(UInt(bitPattern: returned) == address)
+        let two: Int = unsafe Ownership.Erased.consume(returned)
+        #expect(two == 2)
+        let one: Int? = unsafe incoming.consume(Int.self)
+        #expect(one == 1)
     }
 
     @Test(.timeLimit(.minutes(1)))

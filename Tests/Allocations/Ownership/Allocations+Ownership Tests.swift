@@ -26,7 +26,7 @@
         let value: Value
 
         func drained() {
-            Benchmark.consume(Ownership.Box(value, strategy: Drop<Value>.self).identity)
+            Benchmark.consume(Ownership.Box(unchecked: value, strategy: Drop<Value>.self).identity)
         }
 
         func cloned() {
@@ -45,14 +45,14 @@
             Self.record("Ownership.Box.init(_:)", expected: 1) {
                 Benchmark.consume(Ownership.Box(1).value)
             }
-            Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
-                Benchmark.consume(Ownership.Box(1, strategy: Drop<Int>.self).identity)
+            Self.record("Ownership.Box.init(unchecked:strategy:)", expected: 1) {
+                Benchmark.consume(Ownership.Box(unchecked: 1, strategy: Drop<Int>.self).identity)
             }
             Self.record("Ownership.Box.init(_:strategy:)", expected: 1) {
                 Benchmark.consume(Ownership.Box(1, strategy: Keep<Int>.self).identity)
             }
             let maker: any Making = Maker(value: 1)
-            Self.record("Ownership.Box.init(_:strategy:)", expected: 2) {
+            Self.record("Ownership.Box.init(unchecked:strategy:)", expected: 2) {
                 maker.drained()
             }
             Self.record("Ownership.Box.init(_:strategy:)", expected: 2) {
@@ -135,12 +135,12 @@
             let tokens = (0..<4).map { _ in Ownership.Incoming<Int>().token }
             var stored = 0
             Self.record("Ownership.Incoming.Token.store(_:)", expected: 1) {
-                tokens[stored].store(1)
+                Benchmark.consume(tokens[stored].store(1))
                 stored += 1
             }
             let pool = (0..<4).map { _ in
                 let incoming = Ownership.Incoming<Int>()
-                incoming.token.store(1)
+                _ = incoming.token.store(1)
                 return Ownership.Slot(incoming)
             }
             var next = 0
@@ -156,7 +156,7 @@
             let latches = (0..<4).map { _ in Ownership.Latch<Int>() }
             var next = 0
             Self.record("Ownership.Latch.store(_:)", expected: 1) {
-                latches[next].store(1)
+                Benchmark.consume(latches[next].store(1))
                 next += 1
             }
         }
@@ -171,14 +171,6 @@
             Self.record("Ownership.Slot.take(__unchecked:)", expected: 0) {
                 _ = slot.store(1)
                 Benchmark.consume(slot.take(__unchecked: ()))
-            }
-            Self.record("Ownership.Slot.Move.`in`(_:)", expected: 0) {
-                slot.move.in(1)
-                Benchmark.consume(slot.take())
-            }
-            Self.record("Ownership.Slot.Move.out", expected: 0) {
-                _ = slot.store(1)
-                Benchmark.consume(slot.move.out)
             }
         }
 
@@ -301,12 +293,12 @@
             let payloads = (0..<4).map { _ in Int(bitPattern: unsafe Ownership.Erased.make(1)) }
             var stored = 0
             Self.record("Ownership.Erased.Token.store(_:)", expected: 1) {
-                unsafe tokens[stored].store(UnsafeMutableRawPointer(bitPattern: payloads[stored])!)
+                _ = unsafe tokens[stored].store(UnsafeMutableRawPointer(bitPattern: payloads[stored])!)
                 stored += 1
             }
             let pool = (0..<4).map { _ in
                 let incoming = Ownership.Erased.Incoming()
-                unsafe incoming.token.store(Ownership.Erased.make(1))
+                _ = unsafe incoming.token.store(Ownership.Erased.make(1))
                 return Ownership.Slot(incoming)
             }
             var next = 0

@@ -11,19 +11,18 @@ extension Ownership {
         @usableFromInline
         let _state: Atomic<Int>
 
-        // SAFETY: the atomic state orders every access: one store writes it before a release, and one take that acquires moves it out, so the value moves between threads alone.
         @usableFromInline
-        nonisolated(unsafe) var _storage: Value?
+        var _storage: Value?
 
         public init(_ value: consuming sending Value) {
             _state = Atomic(State.initializing)
-            unsafe _storage = .some(value)
+            _storage = .some(value)
             _state.store(State.full, ordering: .releasing)
         }
 
         public init() {
             _state = Atomic(State.empty)
-            unsafe _storage = nil
+            _storage = nil
         }
     }
 }
@@ -36,24 +35,21 @@ extension Ownership.Latch where Value: ~Copyable {
 
 extension Ownership.Latch where Value: ~Copyable {
 
-    public func store(_ value: consuming sending Value) {
+    public func store(_ value: consuming sending Value) -> sending Value? {
 
-        let (reserved, original) = _state.compareExchange(
+        let (reserved, _) = _state.compareExchange(
             expected: State.empty,
             desired: State.initializing,
             ordering: .acquiringAndReleasing
         )
-        if !reserved {
-            if original == State.full || original == State.initializing {
-                preconditionFailure("Ownership.Latch: store() called when value already present")
-            } else {
-                preconditionFailure("Ownership.Latch: store() called after take()")
-            }
+        guard reserved else {
+            return value
         }
 
-        unsafe _storage = .some(value)
+        _storage = .some(value)
 
         _state.store(State.full, ordering: .releasing)
+        return nil
     }
 }
 
@@ -70,12 +66,7 @@ extension Ownership.Latch where Value: ~Copyable {
             return nil
         }
 
-        guard let value = unsafe _storage.take() else {
-            preconditionFailure(
-                "Ownership.Latch: state-CAS succeeded but _storage was nil — protocol violation"
-            )
-        }
-        return value
+        return _storage.take()
     }
 }
 

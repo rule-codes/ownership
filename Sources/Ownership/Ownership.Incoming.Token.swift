@@ -11,7 +11,7 @@ extension Ownership.Incoming where V: ~Copyable {
 
 extension Ownership.Incoming.Token where V: ~Copyable {
 
-    public func store(_ value: consuming sending V) {
+    public func store(_ value: consuming sending V) -> sending V? {
         _latch.store(value)
     }
 }

@@ -7,7 +7,7 @@ extension Ownership {
         internal var storage: Storage
 
         @inlinable
-        public init<Strategy: Ownership.Drain>(_ value: consuming Value, strategy: Strategy.Type)
+        public init<Strategy: Ownership.Drain>(unchecked value: consuming Value, strategy: Strategy.Type)
         where Strategy.Value == Value, Strategy.Value: ~Copyable {
             self.storage = unsafe Storage.make(
                 value,
@@ -62,7 +62,7 @@ extension Ownership.Box where Value: ~Copyable {
     @inlinable
     @discardableResult
     public mutating func unshare() -> Bool {
-        guard !isKnownUniquelyReferenced(&storage) else { return false }
+        guard !isUnique else { return false }
         _separate()
         return true
     }

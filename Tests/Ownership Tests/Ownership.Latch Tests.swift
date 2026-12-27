@@ -34,7 +34,7 @@ extension `Ownership.Latch Tests`.`Latches publish and transfer one stored value
     @Test
     func `store(_:) publishes the value`() {
         let latch = Ownership.Latch<Int>()
-        latch.store(42)
+        #expect(latch.store(42) == nil)
         #expect(latch.hasValue)
     }
 
@@ -68,7 +68,7 @@ extension `Ownership.Latch Tests`.`Latches publish and transfer one stored value
             var b: Int
         }
         let latch = Ownership.Latch<Payload>()
-        latch.store(Payload(a: 1, b: 2))
+        #expect(latch.store(Payload(a: 1, b: 2)) == nil)
         #expect(latch.take() == Payload(a: 1, b: 2))
     }
 
@@ -105,7 +105,8 @@ extension `Ownership.Latch Tests`.`Latches publish and transfer one stored value
         struct Handle: ~Copyable { let fd: Int32 }
         let latch = Ownership.Latch<Handle>()
         #expect(!latch.hasValue)
-        latch.store(Handle(fd: 11))
+        let refused = latch.store(Handle(fd: 11)) != nil
+        #expect(!refused)
         #expect(latch.hasValue)
         guard let handle = latch.take() else {
             Issue.record("expected take() to return .some after store()")
@@ -120,7 +121,7 @@ extension `Ownership.Latch Tests`.`Latches publish and transfer one stored value
         let latch = Ownership.Latch<Int>()
 
         let alias = latch
-        latch.store(123)
+        #expect(latch.store(123) == nil)
         #expect(alias.hasValue)
         #expect(alias.take() == 123)
         #expect(!latch.hasValue)
@@ -208,21 +209,37 @@ extension `Ownership.Latch Tests` {
             #expect(destructions.count.load(ordering: .sequentiallyConsistent) == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `storing into a full latch traps`() async {
-            await #expect(processExitsWith: .failure) {
-                let latch = Ownership.Latch(1)
-                latch.store(2)
-            }
+        @Test
+        func `storing into a full latch gives the value back and keeps the first`() {
+            let latch = Ownership.Latch(1)
+            #expect(latch.store(2) == 2)
+            #expect(latch.take() == 1)
+        }
+
+        @Test
+        func `storing after consumption gives the value back and leaves the latch empty`() {
+            let latch = Ownership.Latch(1)
+            #expect(latch.take() == 1)
+            #expect(latch.store(2) == 2)
+            #expect(!latch.hasValue)
+            #expect(latch.take() == nil)
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `storing after consumption fails instead of republishing a value`() async {
-            await #expect(processExitsWith: .failure) {
-                let latch = Ownership.Latch(1)
-                _ = latch.take()
-                latch.store(2)
+        func `of concurrent stores one is kept and every other value comes back`() async {
+            let latch = Ownership.Latch<Int>()
+            let refused = await withTaskGroup(of: Int?.self) { group in
+                for value in 0..<64 {
+                    group.addTask { latch.store(value) }
+                }
+                var result: Set<Int> = []
+                for await value in group {
+                    if let value { result.insert(value) }
+                }
+                return result
             }
+            #expect(refused.count == 63)
+            #expect(latch.take().map { refused.union([$0]) } == Set(0..<64))
         }
     }
 }

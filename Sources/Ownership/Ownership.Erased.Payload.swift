@@ -3,7 +3,7 @@ extension Ownership.Erased {
     @safe
     @usableFromInline
     internal struct Payload: ~Copyable {
-        private var _raw: UnsafeMutableRawPointer?
+        private let _raw: UnsafeMutableRawPointer
 
         @unsafe
         internal init(_ raw: UnsafeMutableRawPointer) {
@@ -11,9 +11,7 @@ extension Ownership.Erased {
         }
 
         deinit {
-            if let raw = unsafe _raw {
-                unsafe Ownership.Erased.destroy(raw)
-            }
+            unsafe Ownership.Erased.destroy(_raw)
         }
     }
 }
@@ -21,11 +19,14 @@ extension Ownership.Erased {
 extension Ownership.Erased.Payload {
 
     @unsafe
+    internal consuming func release() -> UnsafeMutableRawPointer {
+        let raw = unsafe _raw
+        discard self
+        return unsafe raw
+    }
+
+    @unsafe
     internal consuming func consume<T>(_ type: T.Type) -> T {
-        guard let raw = unsafe _raw else {
-            preconditionFailure("Ownership.Erased.Payload: consumed without a stored box")
-        }
-        unsafe _raw = nil
-        return unsafe Ownership.Erased.consume(raw)
+        unsafe Ownership.Erased.consume(release())
     }
 }

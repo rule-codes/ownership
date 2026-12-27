@@ -13,7 +13,7 @@ extension Ownership.Erased {
 extension Ownership.Erased.Token {
 
     @unsafe
-    public func store(_ raw: sending UnsafeMutableRawPointer) {
-        unsafe _latch.store(Ownership.Erased.Payload(raw))
+    public func store(_ raw: sending UnsafeMutableRawPointer) -> UnsafeMutableRawPointer? {
+        unsafe _latch.store(Ownership.Erased.Payload(raw))?.release()
     }
 }
