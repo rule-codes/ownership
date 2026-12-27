@@ -1,0 +1,128 @@
+[
+  {
+    "place": "Sources/Ownership/Ownership.Borrow.swift init unseen",
+    "digest": "7147ac0eed92faf0-6a1f4fb868d062f0",
+    "claim": "safe",
+    "reason": "`withUnsafePointer(to:)` accepts every value, and the closure, `UnsafeRawPointer($0)`, only converts the pointer it is given: it neither throws nor stops.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.Storage.swift uninitialized unseen",
+    "digest": "1f30ab9cd5b13909-8c48b6e5357d5c91",
+    "claim": "safe",
+    "reason": "The only capacity handed over is the constant 1, which is never negative, and the closure only returns `witness`.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.Storage.swift uninitialized unseen",
+    "digest": "38932138cce3fb16-8c48b6e5357d5c91",
+    "claim": "safe",
+    "reason": "`buffer` is made in the line before by `Ownership.Box<Value>.Storage.create`, which allocates an object of the class it is called on, and `Storage` is final: the object is always of the class it is cast to.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.Storage.swift _payload unseen",
+    "digest": "bb87959c29e11065-92c08601d1d42027",
+    "claim": "safe",
+    "reason": "The call works on every buffer object, and the closure only returns the pointer it is given; `uninitialized` makes every `Storage` with room for one element.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.swift init precondition",
+    "digest": "be300d8ab6e9a04e-12f39f4308e494a8",
+    "claim": "precondition",
+    "reason": "The condition belongs to `init(unchecked:strategy:)`: whoever makes a box without a way to clone promises that no copy of it is written to while the storage is shared. `init(_:strategy:)` takes a clone and has no condition.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.swift isUnique unseen",
+    "digest": "caa5669144ed5100-ad223b3f508c0142",
+    "claim": "safe",
+    "reason": "The call accepts every strong reference, and `storage` is a strong, non-optional stored property that every initializer sets.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Erased.swift make unseen",
+    "digest": "5f911874dbccff9b-25b88aba5eac68c4",
+    "claim": "safe",
+    "reason": "`totalSize` is `payloadOffset + payloadSize`, sums of sizes the compiler laid out, so it is not negative, and `alignment` is the larger of two alignments from `MemoryLayout`, each a power of two.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Retained.swift init unseen",
+    "digest": "3309c8fc35467d89-261a420aa91c0fec",
+    "claim": "precondition",
+    "reason": "The condition belongs to `init(_: UnsafeRawPointer)`, which is marked `@unsafe`: the caller hands over a pointer from `Unmanaged.toOpaque()`.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Retained.swift init unseen",
+    "digest": "586727dabc4ae286-261a420aa91c0fec",
+    "claim": "precondition",
+    "reason": "The condition belongs to `init(_: UnsafeRawPointer)`, which is marked `@unsafe`: the caller hands over a pointer from `Unmanaged.toOpaque()` to a live `T` with one retain of its own.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Slot.swift store precondition",
+    "digest": "3362bde23ea0a571-afb214a82fd2517a",
+    "claim": "precondition",
+    "reason": "The condition belongs to `store(__unchecked:)`: the caller promises that the slot is empty. `store(_:)` gives the value back instead.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Slot.swift take precondition",
+    "digest": "6486e0cdcf849035-20c95a33f0e47626",
+    "claim": "precondition",
+    "reason": "The condition belongs to `take(__unchecked:)`: the caller promises that the slot is full. `take()` gives nothing instead.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.swift Ownership.Box unchecked Sendable",
+    "digest": "77422562e7e481be",
+    "claim": "immutable",
+    "reason": "Every write goes through `unshare()`, so shared storage is only read, and the value is Sendable. No lock or actor can own it: `value` lends it in place through `_read` and `_modify`. It cannot be `sending`: copies share the storage on purpose.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Erased.Pointer.swift Ownership.Erased.Pointer unchecked Sendable",
+    "digest": "38a597ef7909c853",
+    "claim": "caller",
+    "reason": "The pointer never changes after init; its init and `raw` are marked `@unsafe`, and their caller synchronizes the memory. `sending` moves one owner only, and `Machine.Value` keeps this pointer in storage that several threads read; there is no state here for a lock, an actor or an atomic.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Latch.swift Ownership.Latch unchecked Sendable",
+    "digest": "18d6238dcba1351f",
+    "claim": "atomic",
+    "reason": "`_storage` is reached only by the one `store` or `take` that wins the exchange on `_state`. A `Mutex` around it compiles without an opt-out, but making and taking a latch then took 245 ns instead of 110, and storing and taking 554 instead of 152; an actor would make it asynchronous, and `sending` alone cannot leave a value for a later thread.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Mutable.Unchecked.swift Ownership.Mutable.Unchecked unchecked Sendable",
+    "digest": "61b9b2aadd416e51",
+    "claim": "caller",
+    "reason": "The type is named `Unchecked`: its caller promises that one thread at a time uses the object. `Async.Shutdown.Sequence.Iterator` keeps the object while its task uses it, so `sending` does not fit, and `value` lends in place, which no lock or actor can.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Retained.swift Ownership.Retained nonisolated(unsafe)",
+    "digest": "2236c46c0c4c0b60",
+    "claim": "caller",
+    "reason": "The reference never changes and has one owner; both initializers are marked `@unsafe`, and their caller keeps two threads from using the object at once. `Thread` starts its loops with it and keeps a reference to each, so `sending` refuses them and a condition on `T` being Sendable does too.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Slot.swift Ownership.Slot unchecked Sendable",
+    "digest": "e971abd6c687ed03",
+    "claim": "atomic",
+    "reason": "`_storage` is reached only by the one `store` or `take` that wins the exchange on `_state`. A `Mutex` around the value compiles without an opt-out, but a store and a take then took 221 ns instead of 18; an actor would make both asynchronous, and `sending` alone cannot leave a value for a later thread.",
+    "writer": 9821
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Unique.swift Ownership.Unique unchecked Sendable",
+    "digest": "7c7d7dc61d2997e8",
+    "claim": "owned",
+    "reason": "The type is noncopyable and frees its pointer itself, so one holder at a time has the memory, and the value is Sendable. A pointer is never Sendable by itself, and `address` and `leak()` give it out, so no lock, actor or atomic can hold the value instead.",
+    "writer": 9821
+  }
+]
