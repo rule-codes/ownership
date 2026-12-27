@@ -8,38 +8,45 @@
   },
   {
     "place": "Sources/Ownership/Ownership.Box.Storage.swift uninitialized unseen",
-    "digest": "1f30ab9cd5b13909-8c48b6e5357d5c91",
+    "digest": "1f30ab9cd5b13909-838517794e347d78",
     "claim": "safe",
     "reason": "The only capacity handed over is the constant 1, which is never negative, and the closure only returns `witness`.",
-    "writer": 9821
+    "writer": 10549
   },
   {
     "place": "Sources/Ownership/Ownership.Box.Storage.swift uninitialized unseen",
-    "digest": "38932138cce3fb16-8c48b6e5357d5c91",
+    "digest": "38932138cce3fb16-838517794e347d78",
     "claim": "safe",
     "reason": "`buffer` is made in the line before by `Ownership.Box<Value>.Storage.create`, which allocates an object of the class it is called on, and `Storage` is final: the object is always of the class it is cast to.",
-    "writer": 9821
+    "writer": 10549
   },
   {
     "place": "Sources/Ownership/Ownership.Box.Storage.swift _payload unseen",
-    "digest": "bb87959c29e11065-92c08601d1d42027",
+    "digest": "bb87959c29e11065-aa969d9bdebfe0a2",
     "claim": "safe",
     "reason": "The call works on every buffer object, and the closure only returns the pointer it is given; `uninitialized` makes every `Storage` with room for one element.",
-    "writer": 9821
+    "writer": 10549
   },
   {
-    "place": "Sources/Ownership/Ownership.Box.swift init precondition",
-    "digest": "be300d8ab6e9a04e-12f39f4308e494a8",
+    "place": "Sources/Ownership/Ownership.Box.Witness.swift draining precondition",
+    "digest": "f1d4cb0ebc15cd82-f978e489baaf0c75",
     "claim": "precondition",
-    "reason": "The condition belongs to `init(unchecked:strategy:)`: whoever makes a box without a way to clone promises that no copy of it is written to while the storage is shared. `init(_:strategy:)` takes a clone and has no condition.",
-    "writer": 9821
+    "reason": "The condition belongs to `init(unchecked:strategy:)`: `draining` is made only there, for a strategy that is no `Ownership.Clone`, and whoever makes a box with such a strategy promises that no copy of it is written to while the storage is shared. A strategy that is a `Clone` for the types it is made with gets `cloning`.",
+    "writer": 10549
+  },
+  {
+    "place": "Sources/Ownership/Ownership.Box.swift init call",
+    "digest": "73ee45488de592ba-30f495e5cfacdeea",
+    "claim": "precondition",
+    "reason": "The condition belongs to `init(unchecked:strategy:)`, which hands a strategy that is no `Ownership.Clone` to `draining`: its caller promises that no copy of the box is written to while the storage is shared.",
+    "writer": 10549
   },
   {
     "place": "Sources/Ownership/Ownership.Box.swift isUnique unseen",
-    "digest": "caa5669144ed5100-ad223b3f508c0142",
+    "digest": "caa5669144ed5100-0d4eeb8115c582f1",
     "claim": "safe",
     "reason": "The call accepts every strong reference, and `storage` is a strong, non-optional stored property that every initializer sets.",
-    "writer": 9821
+    "writer": 10549
   },
   {
     "place": "Sources/Ownership/Ownership.Erased.swift make unseen",
@@ -78,10 +85,10 @@
   },
   {
     "place": "Sources/Ownership/Ownership.Box.swift Ownership.Box unchecked Sendable",
-    "digest": "77422562e7e481be",
+    "digest": "c8d0abc5e54abfdf",
     "claim": "immutable",
     "reason": "Every write goes through `unshare()`, so shared storage is only read, and the value is Sendable. No lock or actor can own it: `value` lends it in place through `_read` and `_modify`. It cannot be `sending`: copies share the storage on purpose.",
-    "writer": 9821
+    "writer": 10549
   },
   {
     "place": "Sources/Ownership/Ownership.Erased.Pointer.swift Ownership.Erased.Pointer unchecked Sendable",

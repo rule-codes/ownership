@@ -367,3 +367,41 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
         #expect(box != copy)
     }
 }
+
+private struct Column<Element: ~Copyable>: ~Copyable {
+    var count: Int
+}
+
+private enum Columns<Element: ~Copyable> {}
+
+extension Columns: Ownership.Drain where Element: ~Copyable {
+    typealias Value = Column<Element>
+
+    static func drain(_ value: inout Column<Element>) {}
+}
+
+extension Columns: Ownership.Clone {
+    static func clone(_ value: borrowing Column<Element>) -> Column<Element> {
+        Column(count: value.count)
+    }
+}
+
+private func box<Element: ~Copyable>(of _: Element.Type) -> Ownership.Box<Column<Element>> {
+    Ownership.Box(unchecked: Column(count: 1), strategy: Columns<Element>.self)
+}
+
+extension Column: Copyable where Element: Copyable {}
+
+extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics through shared storage`.`Mutating shared ownership boxes separates their values and storage identities` {
+    @Test
+    func `a box made where the element may be noncopyable clones a copyable one`() {
+        let original = box(of: Int.self)
+        var copy = original
+        copy.unshare()
+        unsafe copy.unguarded.count = 2
+        let kept = unsafe original.unguarded.count
+        let written = unsafe copy.unguarded.count
+        #expect(kept == 1)
+        #expect(written == 2)
+    }
+}
