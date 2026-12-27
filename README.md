@@ -46,6 +46,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Ownership.Outgoing.Token` (struct)
 - `Ownership.Retained` (struct)
 - `Ownership.Slot` (class)
-- `Ownership.Slot.Move` (struct)
 - `Ownership.Unique` (struct)
 - `Tagged.Borrowed` (typealias)
