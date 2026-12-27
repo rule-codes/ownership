@@ -11,6 +11,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/ownership", branch: "main")`
 - `.product(name: "Ownership", package: "ownership")`
 
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `Ownership` (library)
@@ -31,6 +35,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Ownership.Borrow` (struct)
 - `Ownership.Borrow.Protocol` (typealias)
 - `Ownership.Box` (struct)
+- `Ownership.Clone` (typealias)
+- `Ownership.Drain` (typealias)
 - `Ownership.Erased` (enum)
 - `Ownership.Erased.Incoming` (struct)
 - `Ownership.Erased.Pointer` (struct)
