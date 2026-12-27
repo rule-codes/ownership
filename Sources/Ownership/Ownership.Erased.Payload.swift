@@ -1,6 +1,7 @@
 extension Ownership.Erased {
 
     @safe
+    @frozen
     @usableFromInline
     internal struct Payload: ~Copyable {
         private let _raw: UnsafeMutableRawPointer
