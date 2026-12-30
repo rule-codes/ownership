@@ -57,13 +57,6 @@
   },
   {
     "place": "Sources/Ownership/Ownership.Retained.swift init unseen",
-    "digest": "3309c8fc35467d89-261a420aa91c0fec",
-    "claim": "precondition",
-    "reason": "The condition belongs to `init(_: UnsafeRawPointer)`, which is marked `@unsafe`: the caller hands over a pointer from `Unmanaged.toOpaque()`.",
-    "writer": 9821
-  },
-  {
-    "place": "Sources/Ownership/Ownership.Retained.swift init unseen",
     "digest": "586727dabc4ae286-261a420aa91c0fec",
     "claim": "precondition",
     "reason": "The condition belongs to `init(_: UnsafeRawPointer)`, which is marked `@unsafe`: the caller hands over a pointer from `Unmanaged.toOpaque()` to a live `T` with one retain of its own.",
@@ -71,14 +64,14 @@
   },
   {
     "place": "Sources/Ownership/Ownership.Slot.swift store precondition",
-    "digest": "3362bde23ea0a571-afb214a82fd2517a",
+    "digest": "24e4d5a8b5ca3249-afb214a82fd2517a",
     "claim": "precondition",
     "reason": "The condition belongs to `store(__unchecked:)`: the caller promises that the slot is empty. `store(_:)` gives the value back instead.",
     "writer": 9821
   },
   {
     "place": "Sources/Ownership/Ownership.Slot.swift take precondition",
-    "digest": "6486e0cdcf849035-20c95a33f0e47626",
+    "digest": "0be2691dd0b315c7-20c95a33f0e47626",
     "claim": "precondition",
     "reason": "The condition belongs to `take(__unchecked:)`: the caller promises that the slot is full. `take()` gives nothing instead.",
     "writer": 9821
