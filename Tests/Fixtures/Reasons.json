@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Ownership/Ownership.Borrow.swift init unseen",
-    "digest": "7147ac0eed92faf0-6a1f4fb868d062f0",
-    "claim": "safe",
-    "reason": "`withUnsafePointer(to:)` accepts every value, and the closure, `UnsafeRawPointer($0)`, only converts the pointer it is given: it neither throws nor stops.",
-    "writer": 9821
-  },
-  {
     "place": "Sources/Ownership/Ownership.Box.Storage.swift uninitialized unseen",
     "digest": "1f30ab9cd5b13909-838517794e347d78",
     "claim": "safe",
@@ -21,13 +14,6 @@
     "writer": 10549
   },
   {
-    "place": "Sources/Ownership/Ownership.Box.Storage.swift _payload unseen",
-    "digest": "bb87959c29e11065-aa969d9bdebfe0a2",
-    "claim": "safe",
-    "reason": "The call works on every buffer object, and the closure only returns the pointer it is given; `uninitialized` makes every `Storage` with room for one element.",
-    "writer": 10549
-  },
-  {
     "place": "Sources/Ownership/Ownership.Box.Witness.swift draining precondition",
     "digest": "f1d4cb0ebc15cd82-f978e489baaf0c75",
     "claim": "precondition",
@@ -39,13 +25,6 @@
     "digest": "73ee45488de592ba-30f495e5cfacdeea",
     "claim": "precondition",
     "reason": "The condition belongs to `init(unchecked:strategy:)`, which hands a strategy that is no `Ownership.Clone` to `draining`: its caller promises that no copy of the box is written to while the storage is shared.",
-    "writer": 10549
-  },
-  {
-    "place": "Sources/Ownership/Ownership.Box.swift isUnique unseen",
-    "digest": "caa5669144ed5100-0d4eeb8115c582f1",
-    "claim": "safe",
-    "reason": "The call accepts every strong reference, and `storage` is a strong, non-optional stored property that every initializer sets.",
     "writer": 10549
   },
   {
