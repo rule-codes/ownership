@@ -2,7 +2,7 @@ extension Ownership {
 
     @safe
     @frozen
-    public struct Retained<T: AnyObject>: ~Copyable, Sendable {
+    public struct Retained<T: AnyObject>: ~Copyable {
 
         // SAFETY: the reference never changes after init and the type is noncopyable, so one owner moves it; both initializers are unsafe, and their caller keeps two threads from using the object at once.
         nonisolated(unsafe) internal let instance: T

@@ -36,7 +36,7 @@
   },
   {
     "place": "Sources/Ownership/Ownership.Retained.swift init unseen",
-    "digest": "586727dabc4ae286-261a420aa91c0fec",
+    "digest": "3f4cd1a4b70f3912-261a420aa91c0fec",
     "claim": "precondition",
     "reason": "The condition belongs to `init(_: UnsafeRawPointer)`, which is marked `@unsafe`: the caller hands over a pointer from `Unmanaged.toOpaque()` to a live `T` with one retain of its own.",
     "writer": 9821
