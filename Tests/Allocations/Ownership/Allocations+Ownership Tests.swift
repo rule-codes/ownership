@@ -3,6 +3,8 @@
     import Ownership
     import Testing
 
+    private let mostRunsOfOneCall = 22
+
     private final class Probe {}
 
     @inline(never) @_lifetime(borrow single)
@@ -89,7 +91,7 @@
             Self.record("Ownership.Unique.mutableSpan", expected: 0) {
                 Benchmark.consume(mutable.mutableSpan.count)
             }
-            let pool = (0..<4).map { _ in Ownership.Slot(Ownership.Unique(1)) }
+            let pool = (0..<mostRunsOfOneCall).map { _ in Ownership.Slot(Ownership.Unique(1)) }
             var next = 0
             Self.record("Ownership.Unique.consume()", expected: 0) {
                 let taken = pool[next].take()!
@@ -99,7 +101,7 @@
             Self.record("Ownership.Unique.address", expected: 0) {
                 Benchmark.consume(unsafe unique.address.pointee)
             }
-            let leaked = (0..<4).map { _ in Ownership.Slot(Ownership.Unique(1)) }
+            let leaked = (0..<mostRunsOfOneCall).map { _ in Ownership.Slot(Ownership.Unique(1)) }
             var index = 0
             Self.record("Ownership.Unique.leak()", expected: 0) {
                 let address = unsafe leaked[index].take()!.leak()
@@ -115,14 +117,14 @@
                 let outgoing = Ownership.Outgoing(1)
                 Benchmark.consume(outgoing.token().take())
             }
-            let pool = (0..<4).map { _ in Ownership.Slot(Ownership.Outgoing(1)) }
+            let pool = (0..<mostRunsOfOneCall).map { _ in Ownership.Slot(Ownership.Outgoing(1)) }
             var next = 0
             Self.record("Ownership.Outgoing.token()", expected: 0) {
                 let outgoing = pool[next].take()!
                 next += 1
                 Benchmark.consume(outgoing.token().take())
             }
-            let tokens = (0..<4).map { _ in Ownership.Outgoing(1).token() }
+            let tokens = (0..<mostRunsOfOneCall).map { _ in Ownership.Outgoing(1).token() }
             var taken = 0
             Self.record("Ownership.Outgoing.Token.take()", expected: 0) {
                 Benchmark.consume(tokens[taken].take())
@@ -132,13 +134,13 @@
 
         @Test
         func `An incoming value fills its latch once`() {
-            let tokens = (0..<4).map { _ in Ownership.Incoming<Int>().token }
+            let tokens = (0..<mostRunsOfOneCall).map { _ in Ownership.Incoming<Int>().token }
             var stored = 0
             Self.record("Ownership.Incoming.Token.store(_:)", expected: 1) {
                 Benchmark.consume(tokens[stored].store(1))
                 stored += 1
             }
-            let pool = (0..<4).map { _ in
+            let pool = (0..<mostRunsOfOneCall).map { _ in
                 let incoming = Ownership.Incoming<Int>()
                 _ = incoming.token.store(1)
                 return Ownership.Slot(incoming)
@@ -153,7 +155,7 @@
 
         @Test
         func `A latch stores its value in one heap cell`() {
-            let latches = (0..<4).map { _ in Ownership.Latch<Int>() }
+            let latches = (0..<mostRunsOfOneCall).map { _ in Ownership.Latch<Int>() }
             var next = 0
             Self.record("Ownership.Latch.store(_:)", expected: 1) {
                 Benchmark.consume(latches[next].store(1))
@@ -196,7 +198,7 @@
                 Benchmark.consume(borrow.value)
             }
             let number = 1
-            Self.record("Ownership.Borrow.init(borrowing: Value)", expected: 1) {
+            Self.record("Ownership.Borrow.init(borrowing: Value) where Value: Copyable", expected: 1) {
                 let borrow = Ownership.Borrow(borrowing: number)
                 Benchmark.consume(borrow.value)
             }
@@ -234,7 +236,7 @@
                 mutable.value += 1
                 Benchmark.consume(mutable.value)
             }
-            Self.record("Ownership.Inout.value", expected: 0) {
+            Self.record("Ownership.Inout.value where Value: Copyable", expected: 0) {
                 let mutable = Ownership.Inout(mutating: &number)
                 Benchmark.consume(mutable.value)
             }
@@ -270,14 +272,14 @@
                 let raw = unsafe Ownership.Erased.make(1)
                 unsafe Ownership.Erased.destroy(raw)
             }
-            let consumed = (0..<4).map { _ in unsafe Ownership.Erased.make(1) }
+            let consumed = (0..<mostRunsOfOneCall).map { _ in unsafe Ownership.Erased.make(1) }
             var nextConsumed = 0
             Self.record("Ownership.Erased.consume(_:)", expected: 0) {
                 let value: Int = unsafe Ownership.Erased.consume(consumed[nextConsumed])
                 nextConsumed += 1
                 Benchmark.consume(value)
             }
-            let destroyed = (0..<4).map { _ in unsafe Ownership.Erased.make(1) }
+            let destroyed = (0..<mostRunsOfOneCall).map { _ in unsafe Ownership.Erased.make(1) }
             var nextDestroyed = 0
             Self.record("Ownership.Erased.destroy(_:)", expected: 0) {
                 unsafe Ownership.Erased.destroy(destroyed[nextDestroyed])
@@ -289,14 +291,14 @@
                 let pointer = unsafe Ownership.Erased.Pointer(raw)
                 Benchmark.consume(unsafe pointer.raw == raw)
             }
-            let tokens = (0..<4).map { _ in Ownership.Erased.Incoming().token }
-            let payloads = (0..<4).map { _ in Int(bitPattern: unsafe Ownership.Erased.make(1)) }
+            let tokens = (0..<mostRunsOfOneCall).map { _ in Ownership.Erased.Incoming().token }
+            let payloads = (0..<mostRunsOfOneCall).map { _ in Int(bitPattern: unsafe Ownership.Erased.make(1)) }
             var stored = 0
             Self.record("Ownership.Erased.Token.store(_:)", expected: 1) {
                 _ = unsafe tokens[stored].store(UnsafeMutableRawPointer(bitPattern: payloads[stored])!)
                 stored += 1
             }
-            let pool = (0..<4).map { _ in
+            let pool = (0..<mostRunsOfOneCall).map { _ in
                 let incoming = Ownership.Erased.Incoming()
                 _ = unsafe incoming.token.store(Ownership.Erased.make(1))
                 return Ownership.Slot(incoming)
