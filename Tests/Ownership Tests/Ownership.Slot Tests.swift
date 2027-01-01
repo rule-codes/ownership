@@ -1,4 +1,5 @@
 import Ownership
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -144,7 +145,7 @@ extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and 
 }
 
 extension `Ownership.Slot Tests`.`Ownership slots preserve reusable storage and value transfer`.`Concurrent slot producers and consumers transfer every value once` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `concurrent single-producer single-consumer store take never loses or duplicates a value`()
         async
     {
@@ -192,7 +193,7 @@ private final class SlotDestructions: Sendable {
 extension `Ownership.Slot Tests` {
     @Suite
     struct `Unchecked slot access traps where checked access hands back` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the unchecked store into a full slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 let slot = Ownership.Slot(1)
@@ -200,7 +201,7 @@ extension `Ownership.Slot Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the unchecked take of an empty slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 let slot = Ownership.Slot<Int>()

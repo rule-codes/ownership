@@ -1,4 +1,5 @@
 import Ownership
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Ownership.Erased Tests` {}
@@ -117,7 +118,7 @@ extension `Ownership.Erased Tests`.`Erased transfers preserve boxed payloads and
         #expect(one == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an erased pointer carries the address across tasks and owns nothing`() async {
         let raw = unsafe Ownership.Erased.make(41)
         let pointer = unsafe Ownership.Erased.Pointer(raw)

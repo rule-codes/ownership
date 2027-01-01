@@ -38,6 +38,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Ownership"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Ownership Tests"
         ),

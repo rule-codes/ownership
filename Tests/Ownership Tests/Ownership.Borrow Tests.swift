@@ -1,4 +1,5 @@
 import Ownership
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Ownership.Borrow Tests` {}
@@ -120,7 +121,7 @@ extension `Ownership.Borrow Tests`.`Borrow wrappers preserve access to borrowed 
 }
 
 extension `Ownership.Borrow Tests`.`Borrow wrappers preserve access to borrowed values` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a value that cannot be copied is borrowed where it is`() {
         struct Resource: ~Copyable {
             var id: Int

@@ -1,4 +1,5 @@
 import Ownership
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -244,7 +245,7 @@ extension `Ownership.Box Tests`.`Ownership boxes preserve value semantics throug
 extension `Ownership.Box Tests` {
     @Suite
     struct `Sendable box copies detach before concurrent mutation` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `sendable copies detach before concurrent mutation`() async {
             let original = Ownership.Box<[Int]>([0])
             let results = await withTaskGroup(of: [Int].self) { group in
@@ -321,7 +322,7 @@ extension `Ownership.Box Tests` {
             #expect(!aCopiedAgain)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `mutating a shared box without a clone traps`() async {
             await #expect(processExitsWith: .failure) {
                 var a = Ownership.Box<Int>(unchecked: 1, strategy: Keep<Int>.self)

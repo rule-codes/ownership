@@ -1,4 +1,5 @@
 import Ownership
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Ownership.Immutable Tests` {}
@@ -63,7 +64,7 @@ extension `Ownership.Immutable Tests`.`Immutable ownership preserves shared valu
 }
 
 extension `Ownership.Immutable Tests`.`Immutable ownership preserves shared values and identity`.`Sendable immutable owners preserve their value across tasks` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An immutable owner preserves its value in a detached task`() async {
         let immutable = Ownership.Immutable(99)
         let captured = await Task.detached { () -> Int in
