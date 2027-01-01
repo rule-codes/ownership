@@ -16,7 +16,7 @@ extension `Ownership.Unique Tests`.`Unique owners preserve exclusive values thro
 
     @Suite struct `Independent and nested unique owners preserve lifetime and borrowed access` {}
 
-    @Suite(.serialized) struct `Unique ownership supports repeated allocation reads and mutations` {}
+    @Suite struct `Unique ownership supports repeated allocation reads and mutations` {}
 }
 
 extension `Ownership.Unique Tests`.`Unique owners preserve exclusive values through access and consumption`.`Unique ownership supports reads mutations cloning and span access` {
