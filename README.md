@@ -10,6 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/ownership", branch: "main")`
 - `.product(name: "Ownership", package: "ownership")`
+- `.product(name: "Ownership Test Support", package: "ownership")`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -18,6 +19,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ## Products
 
 - `Ownership` (library)
+- `Ownership Test Support` (library)
 
 ## Platforms
 
@@ -54,3 +56,13 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Ownership.Slot` (class)
 - `Ownership.Unique` (struct)
 - `Tagged.Borrowed` (typealias)
+
+### Ownership_Test_Support
+
+- `Ownership.Laws` (enum)
+
+## Laws
+
+- `Ownership.Laws.borrow(reads:)`
+- `Ownership.Laws.cloning(_:preserves:)`
+- `Ownership.Laws.draining(_:isFinalOn:)`
