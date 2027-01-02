@@ -4,8 +4,6 @@ extension Ownership {
 
     @safe
     // SAFETY: the atomic state owns the storage: a store publishes with release ordering and a take acquires, so exactly one thread reads or writes the value at a time.
-    // swift-linter:disable:next unconditional unchecked sendable
-    // REASON: a value enters only as `sending` and leaves only as `sending` through the atomic hand-off, so it is never shared between threads and need not be Sendable.
     public final class Slot<Value: ~Copyable>: @unchecked Sendable {
 
         @usableFromInline
@@ -56,7 +54,7 @@ extension Ownership.Slot where Value: ~Copyable {
 
 extension Ownership.Slot where Value: ~Copyable {
 
-    public func store(_ value: consuming sending Value) -> Value? {
+    public func store(_ value: consuming sending Value) -> sending Value? {
 
         let (reserved, _) = _state.compareExchange(
             expected: State.empty,
