@@ -1,11 +1,9 @@
 extension Ownership {
 
-    public typealias Drain = __OwnershipDrain
-}
+    public protocol Drain<Value> {
 
-public protocol __OwnershipDrain<Value> {
+        associatedtype Value: ~Copyable
 
-    associatedtype Value: ~Copyable
-
-    static func drain(_ value: inout Value)
+        static func drain(_ value: inout Value)
+    }
 }

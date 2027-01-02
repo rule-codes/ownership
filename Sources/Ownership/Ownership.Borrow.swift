@@ -20,6 +20,7 @@ extension Ownership {
             self._owner = nil
         }
 
+        // TRACKING: rule-codes/toolchain-issues#219
         public typealias `Protocol` = __OwnershipBorrowProtocol
     }
 }
